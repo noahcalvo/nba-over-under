@@ -8,7 +8,7 @@ Mockups: `wiremocks/`.
 
 ## Production
 - Deployed on Vercel from `main`: https://nba-over-under-iota.vercel.app (a deploy takes ~1–2 minutes after a push).
-  Real league for checks: https://nba-over-under-iota.vercel.app/l/bgtpyh (e.g. `/l/bgtpyh/teams/ATL`). Read-only
+  Real league for checks: https://nba-over-under-iota.vercel.app/l/tq7msx (e.g. `/l/tq7msx/teams/ATL`). Read-only
   checks only: never draft, refresh records or claim links there unless the user asks.
 - Production prefetches (App Shells); `next dev` never does. Measure navigation speed on production, not locally.
 - Load-time work: `docs/perf/log.md` (findings, iterations, ideas) and the `perf-iteration` skill (`scripts/perf.mjs`,

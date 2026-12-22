@@ -15,7 +15,7 @@ numbers can be attributed. If nothing promising is left, say so and stop the loo
 
 ## 2. Measure before (production)
 
-Production is https://nba-over-under-iota.vercel.app, league `bgtpyh`. Read-only: never draft, refresh records, reset
+Production is https://nba-over-under-iota.vercel.app, league `tq7msx`. Read-only: never draft, refresh records, reset
 links or claim seats there.
 
 - Server responses: `node scripts/perf.mjs` (medians and p90s of documents and RSC payloads). Network noise from the dev

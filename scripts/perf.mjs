@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // Server response times for the league pages, as a logged-out browser sees them.
 // Usage: node scripts/perf.mjs [base-url] [league-id] [runs]
-//   default base https://nba-over-under-iota.vercel.app, league bgtpyh, 7 runs per request.
+//   default base https://nba-over-under-iota.vercel.app, league tq7msx, 7 runs per request.
 // For each page it times the HTML document (time to first byte and to the end of the stream) and the RSC payload a
 // client navigation fetches (the whole tree, so layout work counts too), then prints medians and p90s.
 // Compare runs before and after a change; production numbers vary by ±50 ms, so look at medians over several runs.
 
 const base = (process.argv[2] ?? "https://nba-over-under-iota.vercel.app").replace(/\/$/, "");
-const league = process.argv[3] ?? "bgtpyh";
+const league = process.argv[3] ?? "tq7msx";
 const runs = Number(process.argv[4] ?? 7);
 
 const pages = ["", "/rosters", "/settings", "/teams/ATL", "/teams/BOS"].map((suffix) => `/l/${league}${suffix}`);

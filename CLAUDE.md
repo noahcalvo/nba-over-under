@@ -28,7 +28,7 @@ Mockups: `wiremocks/`.
 - Before claiming work is done: `npm test && npm run lint && npm run typecheck && npm run build`
 
 ## Stack
-Next.js 16.4 App Router (`src/app`), React 19, TypeScript strict, Tailwind CSS v4 (tokens in `src/app/globals.css`),
+Next.js 16.5 App Router (`src/app`), React 19, TypeScript strict, Tailwind CSS v4 (tokens in `src/app/globals.css`),
 Vitest 4.1 (Node 20; Vitest 5 needs Node ≥ 22.12) with config `vitest.config.mts`, lucide-react, Drizzle ORM 0.45 on
 Postgres (`pg` in production, PGlite for local dev and tests). Cache Components is on: wrap anything that reads
 `params`, `cookies()` or the database in `<Suspense>` (copy the pattern in existing pages); `getDb()` awaits

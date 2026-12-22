@@ -27,11 +27,20 @@ export const NBA_SCHEDULE = {
   hotWins: 4,
   /** A team with at most this many wins in its form games counts as cold. */
   coldWins: 1,
-  /** The earliest game day that is read from the source (the league's first season); earlier dates show an empty day. */
-  firstGameDay: "1947-01-01",
+  /**
+   * The season's year, as month and day: from this day of the season's first year through the last day of its second. Only
+   * these days are read from the source and linked: games of other seasons are never shown, and date links without an
+   * end are an endless site to a crawler.
+   */
+  seasonOpens: "09-01",
+  seasonCloses: "08-31",
   /** How many game days the date strip shows at once. */
   dateStripDays: 5,
 } as const;
 
 /** The schedule season's end year (2027 for "2026–27"), the year ESPN labels its games with. */
 export const NBA_SEASON_YEAR = seasonEndYear(NBA_SCHEDULE.season) ?? 0;
+
+/** The first and last game days that are read and linked (`YYYY-MM-DD`). */
+export const NBA_FIRST_DAY = `${NBA_SEASON_YEAR - 1}-${NBA_SCHEDULE.seasonOpens}`;
+export const NBA_LAST_DAY = `${NBA_SEASON_YEAR}-${NBA_SCHEDULE.seasonCloses}`;

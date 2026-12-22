@@ -1,4 +1,4 @@
-import { NBA_SCHEDULE } from "@/config/schedule";
+import { NBA_FIRST_DAY, NBA_LAST_DAY, NBA_SCHEDULE } from "@/config/schedule";
 
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const MS_PER_DAY = 86_400_000;
@@ -40,12 +40,23 @@ export function isGameDay(value: unknown): value is string {
 }
 
 /**
- * True for a game day worth asking the source about: a real date from the league's first day through the end of next
- * calendar year (relative to `today`). Anything else shows an empty day without a request.
+ * True for a game day worth asking the source about: a real date in the schedule season's year. Anything else shows an
+ * empty day without a request.
  */
-export function isScheduleDay(day: unknown, today: string): day is string {
-  if (!isGameDay(day)) return false;
-  return day >= NBA_SCHEDULE.firstGameDay && day <= `${Number(today.slice(0, 4)) + 1}-12-31`;
+export function isScheduleDay(day: unknown): day is string {
+  return isGameDay(day) && day >= NBA_FIRST_DAY && day <= NBA_LAST_DAY;
+}
+
+/** The closest schedule day before `day`, or null when there is none: where a "previous day" link goes. */
+export function previousScheduleDay(day: string): string | null {
+  if (day > NBA_LAST_DAY) return NBA_LAST_DAY;
+  return day > NBA_FIRST_DAY ? shiftGameDay(day, -1) : null;
+}
+
+/** The closest schedule day after `day`, or null when there is none: where a "next day" link goes. */
+export function nextScheduleDay(day: string): string | null {
+  if (day < NBA_FIRST_DAY) return NBA_FIRST_DAY;
+  return day < NBA_LAST_DAY ? shiftGameDay(day, 1) : null;
 }
 
 /** ESPN's scoreboard date parameter: `YYYYMMDD`. */

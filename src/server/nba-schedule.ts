@@ -34,12 +34,12 @@ function messageOf(error: unknown, label: string, fallback: string): string {
   return fallback;
 }
 
-/** One game day's games. Never rejects; a failure is `error`. A date outside the schedule window is an empty day, unread. */
+/** One game day's games. Never rejects; a failure is `error`. A date outside the season is an empty day, unread. */
 export async function readGameDay(day: string): Promise<ScheduleRead> {
   if (!isGameDay(day)) {
     return { day: null, source: NBA_SCHEDULE.source, readAt: null, error: "That isn't a valid date." };
   }
-  if (!isScheduleDay(day, todayGameDay(new Date()))) {
+  if (!isScheduleDay(day)) {
     return { day: { season: NBA_SEASON_YEAR, day, games: [] }, source: NBA_SCHEDULE.source, readAt: null, error: null };
   }
   try {

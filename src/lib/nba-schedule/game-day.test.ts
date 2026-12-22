@@ -6,6 +6,8 @@ import {
   gameDayOf,
   isGameDay,
   isScheduleDay,
+  nextScheduleDay,
+  previousScheduleDay,
   scoreboardTtlSeconds,
   shiftGameDay,
   todayGameDay,
@@ -59,24 +61,41 @@ describe("isGameDay", () => {
 });
 
 describe("isScheduleDay", () => {
-  const today = "2026-10-21";
-
-  it("accepts the window's edges: 1947-01-01 through December 31 of next year", () => {
-    expect(isScheduleDay("1947-01-01", today)).toBe(true);
-    expect(isScheduleDay("2027-12-31", today)).toBe(true);
-    expect(isScheduleDay("2026-10-21", today)).toBe(true);
+  it("accepts the season's year: September 1 through August 31", () => {
+    expect(isScheduleDay("2026-09-01")).toBe(true);
+    expect(isScheduleDay("2026-10-21")).toBe(true);
+    expect(isScheduleDay("2027-08-31")).toBe(true);
   });
 
-  it("rejects days outside the window", () => {
-    expect(isScheduleDay("1946-12-31", today)).toBe(false);
-    expect(isScheduleDay("2028-01-01", today)).toBe(false);
-    expect(isScheduleDay("9999-12-31", today)).toBe(false);
-    expect(isScheduleDay("0001-01-01", today)).toBe(false);
+  it("rejects days of any other season", () => {
+    expect(isScheduleDay("2026-08-31")).toBe(false);
+    expect(isScheduleDay("2027-09-01")).toBe(false);
+    expect(isScheduleDay("9999-12-31")).toBe(false);
+    expect(isScheduleDay("0001-01-01")).toBe(false);
   });
 
   it("rejects what is not a real date", () => {
-    expect(isScheduleDay("2026-02-30", today)).toBe(false);
-    expect(isScheduleDay(undefined, today)).toBe(false);
+    expect(isScheduleDay("2027-02-30")).toBe(false);
+    expect(isScheduleDay(undefined)).toBe(false);
+  });
+});
+
+describe("previousScheduleDay and nextScheduleDay", () => {
+  it("step one day inside the season", () => {
+    expect(previousScheduleDay("2026-11-01")).toBe("2026-10-31");
+    expect(nextScheduleDay("2026-10-31")).toBe("2026-11-01");
+  });
+
+  it("stop at the season's edges, so the links can't be followed forever", () => {
+    expect(previousScheduleDay("2026-09-01")).toBeNull();
+    expect(nextScheduleDay("2027-08-31")).toBeNull();
+  });
+
+  it("lead back to the season from a day outside it", () => {
+    expect(nextScheduleDay("1999-01-01")).toBe("2026-09-01");
+    expect(previousScheduleDay("1999-01-01")).toBeNull();
+    expect(previousScheduleDay("2040-01-01")).toBe("2027-08-31");
+    expect(nextScheduleDay("2040-01-01")).toBeNull();
   });
 });
 

@@ -1,3 +1,4 @@
+import { isCrawler } from "@/lib/access/crawler";
 import { safeNextPath, signInHref } from "@/lib/access/next-path";
 import { readAuthConfig } from "@/lib/env";
 import { getAccount } from "@/server/account";
@@ -8,9 +9,10 @@ import { getAuth } from "@/server/auth";
  * request the page's "Continue with Google" button makes (Better Auth's social sign-in, so its origin check, state
  * cookie and the previews' OAuth proxy all apply) and redirects to the URL it returns, passing the state cookie on.
  * Without Google (development sign-in, or sign-in unavailable) and when Google can't be started, the sign-in page
- * takes over. Reached only through `SignInLink` (a plain `<a>`), never prefetched.
+ * takes over. A crawler following the link is refused before any work: each start writes a verification row. Reached only through `SignInLink` (a plain `<a>`), never prefetched.
  */
 export async function GET(request: Request) {
+  if (isCrawler(request.headers.get("user-agent"))) return new Response(null, { status: 403 });
   const url = new URL(request.url);
   const next = safeNextPath(url.searchParams.get("next"));
   const page = new URL(signInHref(next), url);

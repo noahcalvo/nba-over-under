@@ -217,6 +217,11 @@ Next API.
   Interests = every same-season league the account holds a seat in (all picks and fades on either team, the viewer's rows marked "You") plus
   the viewer's own challenge side (`getViewerEntry`, never `prepareChallenge`); league rows link to that league's team page, challenge rows to
   `/challenge/teams/{id}`, schedule and standings names are plain text. Hidden in the demo. Always reads ESPN (no static mode): offline shows the feed error.
+  Only days of the season's year (`NBA_FIRST_DAY`–`NBA_LAST_DAY`) are linked or read; other real dates render an empty day.
+- Crawlers: every page a crawler can reach costs a function run, so links must never form an endless set (in Nov–Dec 2026 one
+  crawler walked the unbounded `/nba?date=` links: 184,000 requests in a month). `src/app/robots.ts` disallows `/nba?`, sign-in, account and
+  the API (invite and league links stay open for link previews), date and tab links are `nofollow`, and `/sign-in/start`
+  answers 403 to user agents that name a crawler (`isCrawler`).
 - Commissioner = `m1` (`commissionerId`), wherever they sit in the draft order. Only the commissioner starts, pauses and
   resumes, picks for unclaimed seats, manages the league invite and resets seats.
 - League deletion (archive): only the commissioner, from the "Delete league" panel in Settings, typing the league name
@@ -235,6 +240,8 @@ Next API.
   `src/lib/env.ts`) logs what is missing and every request returns 500. The demo league
   (`/l/demo`) lives in code, never in the database, and is read-only. `leagues.archived_at` (set once, by deletion; see
   League deletion above) makes a league read-only for everyone.
+- The `pg` pool's `idleTimeoutMillis` (`src/db/client.ts`) is a cost setting: `attachDatabasePool` keeps the function running and
+  billed that long after its last query.
 - Every league write goes through `withLockedLeague` (`src/db/leagues.ts`): it locks the league row, re-reads the
   caller's seat (`user_seats`) and any link under the lock, then runs the pure decision. Never authorize a write with
   `getViewerId()`; it is for rendering.

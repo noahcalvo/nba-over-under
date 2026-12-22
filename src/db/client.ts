@@ -20,7 +20,9 @@ export const MIGRATIONS_FOLDER = path.join(process.cwd(), "drizzle");
 export async function openDatabase(config: DatabaseConfig): Promise<Db> {
   if (config.kind === "postgres") {
     // Fail fast when the database is unreachable instead of hanging until the function times out.
-    const pool = new Pool({ connectionString: config.url, max: 5, connectionTimeoutMillis: 10_000 });
+    // attachDatabasePool (below) keeps the function running, and billed, for idleTimeoutMillis after the last query, so
+    // pg's default 10 s would bill 10 s for a 20 ms response. A new connection costs ~40 ms.
+    const pool = new Pool({ connectionString: config.url, max: 5, connectionTimeoutMillis: 10_000, idleTimeoutMillis: 5_000 });
     // pg re-emits errors from idle clients on the pool; without a listener they would crash the process.
     pool.on("error", (error) => console.error("Postgres pool error", error));
     // On Vercel Fluid compute this closes idle clients before the instance suspends. Elsewhere it does nothing.

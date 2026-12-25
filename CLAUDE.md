@@ -330,12 +330,12 @@ logo mark and pattern band for that viewer only; with none, the default look and
   `seenAt` wins, because Next's hidden pages replay old ones. After load, DOM and cookie writes go through `theme-client.ts` (the
   boot script, `boot.ts`, also writes `data-team`). It reads the mark's address from `--team-mark`, so no team data is in
   the shell bundle.
+  Saved only by `PUT /api/account/favorite-team` `{ teamId | null }` (`unknown_team`); Better Auth clients can't write it.
 - Cost: with no team a page may be at most 10 KB (gzipped HTML, CSS and JS) over the app without themes; a few hundred bytes
   are spare, so measure before adding to the shared CSS or a shell's script.
 - Under a theme, the current phone tab (`.tab-link[aria-current="page"]`, all three bottom bars) has a 2px accent bar, as
   its color alone is close to the text's in several themes, and the draft board's current cell (`.draft-current`) has an
   accent border; both rules are in `css.ts`.
-  Saved only by `PUT /api/account/favorite-team` `{ teamId | null }` (`unknown_team`); Better Auth clients can't write it.
 - Trim (`TeamTrim`) is never behind text; no class on it may set `display`. The draft room hides the top band with
   `WithoutTopTrim`: its `data-no-top-trim` must be on a direct child of `<main>`.
 - Under a theme, a disabled control filled with `bg-brand` takes a neutral ink/fog look instead of fading (rule in

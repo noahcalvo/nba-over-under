@@ -71,13 +71,13 @@ function parseTint(tokens: ThemeTokens, token: "highlight" | "highlight-soft"): 
   return { color, alpha: Number(match[4]) };
 }
 
-/** Every readability rule applied to the tokens, pair by pair. */
 export interface RuleOptions {
   distinct?: boolean;
   /** Composite without rounding, for tokens from `themeTokens(theme, { exact: true })`. */
   exact?: boolean;
 }
 
+/** Every readability rule applied to the tokens, pair by pair. */
 export function themeChecks(tokens: ThemeTokens, { distinct = true, exact = false }: RuleOptions = {}): RuleCheck[] {
   const solid = (name: "ink-950" | "ink-900" | "ink-850" | "ink-800"): Surface => ({ name, color: tokens[name] });
   const solids = [solid("ink-950"), solid("ink-900"), solid("ink-850"), solid("ink-800")];

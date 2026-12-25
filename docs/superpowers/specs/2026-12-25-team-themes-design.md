@@ -162,11 +162,11 @@ from general knowledge, not from a source found in research: confirm it, or rewo
 
 | Team | Idea | Pattern | Highlight | Title font | To confirm |
 |---|---|---|---|---|---|
-| ATL | Torch red, yellow and black of 1968 | layered feathers (2015 shorts) | yellow | Righteous | |
+| ATL | Torch red, yellow and black | layered feathers (2015 shorts) | yellow | Righteous | |
 | BOS | The parquet, on deep green | parquet blocks in maple | maple gold | Rokkitt | |
 | BKN | Black and white | herringbone (2022–23 uniform) | white | Archivo Narrow | subway-sign lettering |
 | CHA | 1988 teal and purple | pinstripes over honeycomb | teal | Josefin Sans | honeycomb |
-| CHI | 90s black alternate | red pinstripes, shorts diamond | pale red | Squada One | |
+| CHI | 90s black alternate | red pinstripes, joined with the diamond of the classic home and road shorts | pale red | Squada One | |
 | CLE | 1970 wine and gold | crossed rapiers (sword "C") | gold | Cinzel | |
 | DAL | 1980s "M hat" | green Stetsons, western stitching | sky blue | Rye | |
 | DEN | 1981–93 skyline | rainbow bands, city, mountains | gold | Russo One | |

@@ -2,7 +2,7 @@
 
 import { ChevronDown, LogIn } from "lucide-react";
 import Image from "next/image";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { forgetTeam } from "@/components/theme/theme-client";
 import { buttonClasses } from "@/components/ui/Button";
@@ -93,8 +93,10 @@ function SignInButton({ placement }: { placement: AccountPlacement }) {
 }
 
 function SignedInMenu({ account, placement }: { account: Account; placement: AccountPlacement }) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [signOutFailed, setSignOutFailed] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
 
@@ -122,14 +124,26 @@ function SignedInMenu({ account, placement }: { account: Account; placement: Acc
 
   async function signOut() {
     setSigningOut(true);
+    setSignOutFailed(false);
+    let failed: boolean;
     try {
-      await authClient.signOut();
-    } finally {
-      // A full load, not a refresh: no page Next kept hidden survives it with the account or its team. It runs even
-      // after a failed request; if the session is still there, the next page brings the account's team back.
-      forgetTeam();
-      window.location.reload();
+      // A refused request comes back as `{ error }`; one that never got through rejects.
+      failed = Boolean((await authClient.signOut()).error);
+    } catch {
+      failed = true;
     }
+    setSigningOut(false);
+    if (failed) {
+      setSignOutFailed(true);
+      router.refresh();
+      return;
+    }
+    forgetTeam();
+    setOpen(false);
+    // The reload drops every page Next kept hidden, with the account on it. A page with unsaved work can have it
+    // cancelled, so the refresh comes first: this one then still shows signed out.
+    router.refresh();
+    window.location.reload();
   }
 
   const sidebar = placement === "sidebar";
@@ -146,6 +160,11 @@ function SignedInMenu({ account, placement }: { account: Account; placement: Acc
       >
         Sign out
       </button>
+      {signOutFailed && (
+        <p role="alert" className="px-3 pb-1 pt-2 text-sm text-negative">
+          Couldn&apos;t sign out. Try again.
+        </p>
+      )}
     </div>
   );
   if (placement === "tab") {

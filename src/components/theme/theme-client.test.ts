@@ -109,6 +109,30 @@ describe("acceptReading", () => {
     expect(browser.cookie()).toBe("");
   });
 
+  // A hidden page's effect runs again with its old props, while another tab has moved the cookie on.
+  it("writes nothing when a reading it already has runs again after another tab signed out", () => {
+    client.acceptReading({ team: "MIN", seenAt: 1 });
+    browser.setCookie("");
+    client.acceptReading({ team: "MIN", seenAt: 1 });
+    expect(browser.cookie()).toBe("");
+  });
+
+  it("writes nothing when a reading it already has runs again after another tab saved a team", () => {
+    client.acceptReading({ team: "MIN", seenAt: 1 });
+    browser.setCookie("courtline_team=BOS");
+    client.acceptReading({ team: "MIN", seenAt: 1 });
+    expect(browser.cookie()).toBe("courtline_team=BOS");
+  });
+
+  it("writes a later reading even for the same team, and a different team read at the same time", () => {
+    client.acceptReading({ team: "MIN", seenAt: 1 });
+    browser.setCookie("");
+    client.acceptReading({ team: "MIN", seenAt: 2 });
+    expect(browser.cookie()).toBe("courtline_team=MIN");
+    client.acceptReading({ team: "BOS", seenAt: 2 });
+    expect(browser.cookie()).toBe("courtline_team=BOS");
+  });
+
   it("restores dropped attributes when the same reading runs again", () => {
     client.acceptReading({ team: "MIN", seenAt: 1 });
     browser.probes[0].onerror?.();
@@ -168,6 +192,7 @@ describe("preview", () => {
 
 describe("a page restored from the back-forward cache", () => {
   it("takes the cookie over what it remembers, and its hidden pages can't bring the old team back", () => {
+    client.watchRestores();
     client.acceptReading({ team: "MIN", seenAt: 1 });
     browser.setCookie("");
     browser.restoreFromBfcache();
@@ -178,12 +203,34 @@ describe("a page restored from the back-forward cache", () => {
     client.acceptReading({ team: "MIN", seenAt: 50 });
     expect(browser.team()).toBe("MIN");
   });
+
+  it("follows the cookie before any reading has arrived", () => {
+    client.watchRestores();
+    client.watchRestores();
+    browser.setCookie("courtline_team=MIN");
+    browser.restoreFromBfcache();
+    expect(browser.team()).toBe("MIN");
+  });
 });
 
 describe("forgetTeam", () => {
-  it("deletes the cookie", () => {
+  it("clears the cookie, ends a preview and shows the default look at once", () => {
     client.acceptReading({ team: "MIN", seenAt: 1 });
+    client.previewTeam("MIN");
     client.forgetTeam();
     expect(browser.cookie()).toBe("");
+    expect(browser.team()).toBeNull();
+    expect(browser.icons()).toEqual([]);
+  });
+
+  it("holds against replays of older readings, and yields to a later server reading", () => {
+    client.acceptReading({ team: "MIN", seenAt: 1 });
+    client.forgetTeam();
+    client.acceptReading({ team: "MIN", seenAt: 1 });
+    expect(browser.team()).toBeNull();
+    expect(browser.cookie()).toBe("");
+    client.acceptReading({ team: "MIN", seenAt: 50 });
+    expect(browser.team()).toBe("MIN");
+    expect(browser.cookie()).toBe("courtline_team=MIN");
   });
 });

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { DevSignInForm } from "@/components/account/DevSignInForm";
 import { GoogleSignInButton } from "@/components/account/GoogleSignInButton";
 import { Logo } from "@/components/shell/Logo";
+import { AccountThemeSync } from "@/components/theme/AccountThemeSync";
 import { TrimmedPage } from "@/components/theme/TeamTrim";
 import { Alert } from "@/components/ui/Alert";
 import { PageFallback } from "@/components/ui/PageFallback";
@@ -17,6 +18,7 @@ export const metadata: Metadata = { title: "Sign in" };
 export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   return (
     <TrimmedPage>
+      <AccountThemeSync />
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-4 py-10 sm:py-16">
         <Logo />
         <Suspense fallback={<PageFallback label="Loading…" />}>

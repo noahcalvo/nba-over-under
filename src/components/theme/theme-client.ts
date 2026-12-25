@@ -22,10 +22,12 @@ const failed = new Set<TeamId>();
 
 /** Takes a server's reading of the account: remembers it, writes the cookie, and shows it unless previewing. */
 export function acceptReading(reading: ThemeReading): void {
-  watchRestores();
-  newest = newerReading(newest, reading);
-  // A rejected reading writes nothing: the cookie may be newer than anything this document knows.
-  if (newest === reading) writeCookie(reading.team);
+  const previous = newest;
+  newest = newerReading(previous, reading);
+  // Only a reading that adds something writes. A hidden page runs its effect again with what this document already
+  // has, and the cookie may have moved on since, from another tab.
+  const news = !previous || reading.seenAt > previous.seenAt || reading.team !== previous.team;
+  if (newest === reading && news) writeCookie(reading.team);
   show();
 }
 
@@ -41,9 +43,15 @@ export function endPreview(): void {
   show();
 }
 
-/** Signing out: the next document starts in the default look. */
+/**
+ * Signed out: the default look, here and in the next document. Dated just after what was remembered, so that replays
+ * of older readings lose while any later server reading still counts.
+ */
 export function forgetTeam(): void {
+  newest = { team: null, seenAt: (newest?.seenAt ?? 0) + 1 };
+  preview = null;
   writeCookie(null);
+  show();
 }
 
 function writeCookie(team: TeamId | null) {
@@ -59,14 +67,14 @@ function cookieTeam(): TeamId | null {
 /**
  * A document restored from the back-forward cache remembers what was true when it was left, while the cookie has
  * followed every page since. The cookie wins, dated just after what was remembered so that this document's hidden
- * pages can't bring the old team back, while any later server reading still counts.
+ * pages can't bring the old team back, while any later server reading still counts. Safe to call again.
  */
-function watchRestores() {
+export function watchRestores(): void {
   if (watching) return;
   watching = true;
   window.addEventListener("pageshow", (event) => {
-    if (!event.persisted || !newest) return;
-    newest = { team: cookieTeam(), seenAt: newest.seenAt + 1 };
+    if (!event.persisted) return;
+    if (newest) newest = { team: cookieTeam(), seenAt: newest.seenAt + 1 };
     show();
   });
 }

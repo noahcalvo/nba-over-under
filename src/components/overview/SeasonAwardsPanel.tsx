@@ -21,7 +21,7 @@ const SCORE_DIGITS = 2;
 export function AwardTag({ award }: { award: PickAward }) {
   const projected = award.call.evaluation.basis === "projected";
   return (
-    <Badge tone={award.kind === "best" ? "accent" : "danger"} className="normal-case tracking-normal">
+    <Badge tone={award.kind === "best" ? "positive" : "danger"} className="normal-case tracking-normal">
       {projected ? "Proj. " : ""}
       {AWARD_LABELS[award.kind]} {formatSigned(award.points, 0)}
     </Badge>

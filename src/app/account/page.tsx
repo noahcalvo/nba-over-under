@@ -42,7 +42,7 @@ async function AccountContent() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-4xl font-bold">Account</h1>
+      <h1 className="font-title text-4xl font-bold">Account</h1>
       <Panel title="Signed in" bodyClassName="p-4 sm:p-5">
         <p className="font-semibold">{account.name}</p>
         <p className="text-fog-300">{account.email}</p>

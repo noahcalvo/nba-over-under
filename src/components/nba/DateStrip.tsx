@@ -70,7 +70,7 @@ function Day({ params, day }: { params: ScheduleParams; day: string }) {
       <span className="whitespace-nowrap">{date}</span>
     </>
   );
-  const tone = selected ? "border-accent bg-accent text-accent-ink" : "border-ink-700 bg-ink-900 text-fog-300";
+  const tone = selected ? "border-brand bg-brand text-brand-ink" : "border-ink-700 bg-ink-900 text-fog-300";
   if (!isScheduleDay(day)) {
     return (
       <span aria-current={current} className={`${DAY} ${tone} ${selected ? "" : "opacity-40"}`}>

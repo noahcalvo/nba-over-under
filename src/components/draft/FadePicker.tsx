@@ -85,7 +85,7 @@ export function FadeTargets({
                         aria-label={`Fade ${team.city} ${team.name} ${pick.side} ${formatNumber(team.line)}, pick ${pick.pickNumber} by ${managerLabel(owner)}`}
                         onClick={() => onSelect(pick.pickNumber)}
                         className={`flex w-full min-w-0 items-center gap-2 rounded-lg border px-3 py-2 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                          isSelected ? "border-accent bg-accent/10" : "border-ink-700 bg-ink-900 hover:border-fog-400"
+                          isSelected ? "border-accent bg-highlight" : "border-ink-700 bg-ink-900 hover:border-fog-400"
                         }`}
                       >
                         <span className="w-5 shrink-0 text-xs tabular-nums text-fog-400">{pick.pickNumber}</span>

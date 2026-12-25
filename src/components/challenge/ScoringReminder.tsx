@@ -14,7 +14,7 @@ export function ScoringReminder() {
   ];
   return (
     <section aria-labelledby="scoring-heading" className={RAIL_PANEL}>
-      <h2 id="scoring-heading" className="flex items-center gap-2 font-display text-xl font-bold text-fog-50">
+      <h2 id="scoring-heading" className="flex items-center gap-2 font-title text-xl font-bold text-fog-50">
         <FileText aria-hidden className="size-5 text-accent" />
         Scoring Reminder
       </h2>

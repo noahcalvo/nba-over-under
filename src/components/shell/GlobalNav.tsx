@@ -7,7 +7,7 @@ import { globalNavItems, isActive } from "./nav-items";
 
 function itemClass(active: boolean): string {
   return `flex h-10 w-12 flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] leading-none ${
-    active ? "bg-accent/10 font-semibold text-accent" : "text-fog-300 hover:bg-ink-800 hover:text-fog-50"
+    active ? "bg-highlight font-semibold text-accent" : "text-fog-300 hover:bg-ink-800 hover:text-fog-50"
   }`;
 }
 

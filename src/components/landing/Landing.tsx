@@ -22,7 +22,7 @@ export function Landing() {
   return (
     <>
       <section>
-        <h1 className="font-display text-4xl font-bold sm:text-5xl">Draft the season.</h1>
+        <h1 className="font-title text-4xl font-bold sm:text-5xl">Draft the season.</h1>
         <p className="mt-2 max-w-xl text-fog-300">
           {LEAGUE_LIMITS.minManagers}–{LEAGUE_LIMITS.maxManagers} managers snake-draft Overs and Unders on every NBA win
           total, then score on how the season plays out.

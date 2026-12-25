@@ -161,7 +161,7 @@ export function TourOverlay({
             </div>
           </div>
         )}
-        <h2 id={titleId} className="mt-1 font-display text-xl font-semibold text-fog-50">
+        <h2 id={titleId} className="mt-1 font-title text-xl font-semibold text-fog-50">
           {step.title}
         </h2>
         {!folded && (

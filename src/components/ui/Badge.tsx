@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 
-export type BadgeTone = "neutral" | "accent" | "danger" | "soon";
+export type BadgeTone = "neutral" | "accent" | "positive" | "danger" | "soon";
 
 const TONES: Record<BadgeTone, string> = {
   neutral: "border-ink-600 text-fog-300",
-  accent: "border-accent/60 bg-accent/10 text-accent",
+  accent: "border-accent/60 bg-highlight text-accent",
+  positive: "border-positive/60 bg-positive/10 text-positive",
   danger: "border-negative/60 bg-negative/10 text-negative",
   soon: "border-ink-600 text-fog-400",
 };

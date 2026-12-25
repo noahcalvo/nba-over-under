@@ -51,7 +51,7 @@ export function PicksPanel({
       <div className="flex flex-col gap-4 border-b border-ink-700 p-4 sm:p-5">
         <ManagerPicker managers={managers} selected={manager} viewerId={viewerId} onSelect={onSelectManager} />
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <h2 className="font-display text-2xl font-semibold">{title}</h2>
+          <h2 className="font-title text-2xl font-semibold">{title}</h2>
           <div className="flex flex-col items-start gap-1 sm:items-end">
             <SegmentedControl
               ariaLabel="Scoring basis"

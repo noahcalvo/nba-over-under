@@ -95,7 +95,7 @@ async function LinkContent({ params }: { params: PageProps<"/i/[token]">["params
   return (
     <section className="flex flex-col gap-4">
       <div>
-        <h1 className="font-display text-4xl font-bold">{TITLES[link.kind]}</h1>
+        <h1 className="font-title text-4xl font-bold">{TITLES[link.kind]}</h1>
         <p className="mt-1 text-lg text-link">
           {league.name} • {league.seasonLabel}
         </p>

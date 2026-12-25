@@ -12,8 +12,13 @@
   --color-fog-400: #8596b0;
   --color-progress: #2f8fff;
   --color-accent: #86f53c;
-  --color-accent-strong: #a4ff5c;
-  --color-accent-ink: #0b1a05;
+  --color-brand: #86f53c;
+  --color-brand-strong: #a4ff5c;
+  --color-brand-ink: #0b1a05;
+  --color-over-ink: #0b1a05;
+  --color-thumb: #f2f6fc;
+  --color-highlight: color-mix(in oklab, var(--color-accent) 10%, transparent);
+  --color-highlight-soft: color-mix(in oklab, var(--color-accent) 5%, transparent);
   --color-over: #86f53c;
   --color-over-deep: #17320c;
   --color-under: #9b6bff;
@@ -39,6 +44,15 @@
 @theme inline {
   --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-barlow-condensed), var(--font-barlow), ui-sans-serif, sans-serif;
+}
+
+/* Page and panel titles: a theme may set its own face, style and size adjustment. */
+@utility font-title {
+  font-family: var(--font-title, var(--font-barlow-condensed)), var(--font-barlow-condensed), var(--font-barlow), ui-sans-serif, sans-serif;
+  font-style: var(--title-style, normal);
+  font-size-adjust: var(--title-size-adjust, none);
+  font-synthesis-weight: none;
+  overflow-wrap: anywhere;
 }
 
 :root {

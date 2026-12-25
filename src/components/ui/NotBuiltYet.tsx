@@ -8,7 +8,7 @@ export function NotBuiltYet({ title, description }: { title: string; description
       <Badge tone="soon" className="mt-4">
         Not built yet
       </Badge>
-      <h1 className="mt-3 font-display text-3xl font-bold">{title}</h1>
+      <h1 className="mt-3 font-title text-3xl font-bold">{title}</h1>
       <p className="mt-2 text-fog-300">{description}</p>
     </div>
   );

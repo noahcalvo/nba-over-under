@@ -31,7 +31,7 @@ export function ChallengeInterestCard({ interest, teams }: { interest: Challenge
             const team = teams.find((t) => t.id === row.teamId);
             const rooting = teams.find((t) => t.id === row.rootingFor);
             return (
-              <li key={row.teamId} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-l-2 border-accent bg-accent/5 px-3 py-3 sm:px-4">
+              <li key={row.teamId} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-l-2 border-accent bg-highlight-soft px-3 py-3 sm:px-4">
                 <Badge tone="accent">You</Badge>
                 <div className="flex min-w-0 flex-1 basis-48 flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fog-300">
                   <TeamChip team={team} id={row.teamId} href={`/challenge/teams/${row.teamId}`} />

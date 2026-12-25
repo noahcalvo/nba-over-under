@@ -58,7 +58,7 @@ export function ProgressSkeleton({ className }: { className: string }) {
     <section aria-busy="true" aria-labelledby="progress-heading" className={`${SECTION_CLASS} ${className}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 id="progress-heading" className="font-display text-3xl font-bold text-accent">
+          <h2 id="progress-heading" className="font-title text-3xl font-bold text-accent">
             Season progress
           </h2>
           <p className="mt-1 text-fog-400">Loading game history…</p>
@@ -110,7 +110,7 @@ function SeasonProgress({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 id="progress-heading" className="font-display text-3xl font-bold text-accent">
+          <h2 id="progress-heading" className="font-title text-3xl font-bold text-accent">
             Season progress
           </h2>
           <p className="mt-1 text-fog-300">{model.subtitle}</p>

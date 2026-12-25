@@ -37,7 +37,7 @@ export function SportsbookPanel({
 export function SportsbookSkeleton({ className }: { className: string }) {
   return (
     <section aria-busy="true" aria-labelledby="sportsbook-heading" className={`${SECTION_CLASS} ${className}`}>
-      <h2 id="sportsbook-heading" className="font-display text-3xl font-bold text-accent">
+      <h2 id="sportsbook-heading" className="font-title text-3xl font-bold text-accent">
         Sportsbook line
       </h2>
       <p className="mt-1 text-fog-400">Loading the latest line…</p>
@@ -69,7 +69,7 @@ function Sportsbook({
       aria-labelledby="sportsbook-heading"
       className={`${SECTION_CLASS} ${className}`}
     >
-      <h2 id="sportsbook-heading" className="font-display text-3xl font-bold text-accent">
+      <h2 id="sportsbook-heading" className="font-title text-3xl font-bold text-accent">
         Sportsbook line
       </h2>
       <p className="mt-1 text-fog-300">Source: {market.book}</p>

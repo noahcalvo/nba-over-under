@@ -25,7 +25,7 @@ export function GameError({ message, backDay }: { message: string; backDay: stri
   return (
     <div className="flex flex-col gap-4">
       <BackLink day={backDay} />
-      <h1 className="font-display text-3xl font-bold text-fog-50">Couldn&apos;t load this game</h1>
+      <h1 className="font-title text-3xl font-bold text-fog-50">Couldn&apos;t load this game</h1>
       <Alert>{message}</Alert>
     </div>
   );

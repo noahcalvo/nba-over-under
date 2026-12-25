@@ -13,7 +13,7 @@ export function MovementPanel({
   const heading = !hasSaved ? "Lines move" : movedCount > 0 ? "Some lines have moved" : "No line moves";
   return (
     <section aria-labelledby="movement-heading" className="min-w-0 rounded-xl border border-under/50 bg-under-deep/40 p-5">
-      <h2 id="movement-heading" className="flex items-center gap-2 font-display text-xl font-bold text-fog-50">
+      <h2 id="movement-heading" className="flex items-center gap-2 font-title text-xl font-bold text-fog-50">
         <TrendingUp aria-hidden className="size-5 text-under" />
         {heading}
       </h2>

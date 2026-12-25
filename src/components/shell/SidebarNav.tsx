@@ -10,7 +10,7 @@ import { isActive, navItems, type NavItem } from "./nav-items";
 function itemClass(active: boolean): string {
   return `flex items-center gap-3 rounded-lg border-l-2 px-3 py-2.5 text-base transition-colors ${
     active
-      ? "border-accent bg-accent/10 font-semibold text-accent"
+      ? "border-accent bg-highlight font-semibold text-accent"
       : "border-transparent text-fog-300 hover:bg-ink-800 hover:text-fog-50"
   }`;
 }

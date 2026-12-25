@@ -6,7 +6,7 @@ import { tourTarget } from "@/lib/tour/targets";
 import type { DraftPick, Manager, Side, Team } from "@/lib/types";
 
 const STYLES: Record<Side, { idle: string; selected: string }> = {
-  OVER: { idle: "border-over/70 bg-over-deep text-over hover:bg-over/20", selected: "border-over bg-over text-accent-ink" },
+  OVER: { idle: "border-over/70 bg-over-deep text-over hover:bg-over/20", selected: "border-over bg-over text-over-ink" },
   UNDER: {
     idle: "border-under/70 bg-under-deep text-under-ink hover:bg-under/30",
     selected: "border-under bg-under text-white",

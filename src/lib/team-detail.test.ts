@@ -114,7 +114,7 @@ describe("pickStatus", () => {
   it("says whether a projected pick is on track to hit or miss", () => {
     const [over, under] = teamOwnership(league, "ORL", orl());
     expect(pickStatus(over, orl(), true)).toEqual({ label: "On track to miss · projected 51.3 vs 51.5", tone: "danger" });
-    expect(pickStatus(under, orl(), true)).toEqual({ label: "On track to hit · projected 51.3 vs 51.5", tone: "accent" });
+    expect(pickStatus(under, orl(), true)).toEqual({ label: "On track to hit · projected 51.3 vs 51.5", tone: "positive" });
   });
 
   it("shows only decided outcomes with Show projected off", () => {
@@ -122,7 +122,7 @@ describe("pickStatus", () => {
     expect(pickStatus(over, orl(), false)).toBeNull();
     const clinched = orl({ wins: 52, losses: 10 });
     const [cOver, cUnder] = teamOwnership(league, "ORL", clinched);
-    expect(pickStatus(cOver, clinched, false)).toEqual({ label: "Clinched · already past the line", tone: "accent" });
+    expect(pickStatus(cOver, clinched, false)).toEqual({ label: "Clinched · already past the line", tone: "positive" });
     expect(pickStatus(cUnder, clinched, false)).toEqual({
       label: "Can no longer hit · already at or past the line",
       tone: "danger",
@@ -130,13 +130,13 @@ describe("pickStatus", () => {
     const sunk = orl({ wins: 20, losses: 60 });
     const [sOver, sUnder] = teamOwnership(league, "ORL", sunk);
     expect(pickStatus(sOver, sunk, false)).toEqual({ label: "Can no longer hit · can't get past the line", tone: "danger" });
-    expect(pickStatus(sUnder, sunk, false)).toEqual({ label: "Clinched · can't get past the line", tone: "accent" });
+    expect(pickStatus(sUnder, sunk, false)).toEqual({ label: "Clinched · can't get past the line", tone: "positive" });
   });
 
   it("shows the final result once the season is over, with or without projections", () => {
     const done = orl({ wins: 52, losses: 30 });
     const [over, under] = teamOwnership(league, "ORL", done);
-    expect(pickStatus(over, done, false)).toEqual({ label: "Hit · 52 wins vs 51.5", tone: "accent" });
+    expect(pickStatus(over, done, false)).toEqual({ label: "Hit · 52 wins vs 51.5", tone: "positive" });
     expect(pickStatus(under, done, true)).toEqual({ label: "Missed · 52 wins vs 51.5", tone: "danger" });
   });
 
@@ -190,7 +190,7 @@ describe("fadeDisplay", () => {
   it("shows a projected fade's status and points with Show projected on", () => {
     const [over] = teamOwnership(league, "ORL", orl());
     expect(fadeDisplay(over.fades[0], true)).toEqual({
-      status: { label: "On track", tone: "accent" },
+      status: { label: "On track", tone: "positive" },
       points: 2,
       pointsLabel: "projected pts",
     });

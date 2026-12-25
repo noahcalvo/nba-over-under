@@ -22,7 +22,7 @@ function RuleValue({ value }: { value: number }) {
 function RuleGroup({ title, children, footer }: { title: string; children: ReactNode; footer?: ReactNode }) {
   return (
     <section className="rounded-lg border border-ink-700 bg-ink-900/50">
-      <h3 className="px-4 pt-3 pb-2 font-display text-xl font-semibold text-fog-50 sm:px-5 sm:text-2xl">{title}</h3>
+      <h3 className="px-4 pt-3 pb-2 font-title text-xl font-semibold text-fog-50 sm:px-5 sm:text-2xl">{title}</h3>
       <dl className="mx-3 divide-y divide-ink-700 border-t border-ink-700 sm:mx-4">{children}</dl>
       {footer && <p className="mx-3 border-t border-ink-700 px-1 py-3 text-sm text-fog-400 sm:mx-4 sm:px-2">{footer}</p>}
     </section>
@@ -59,7 +59,7 @@ function Example({ config }: { config: ScoringConfig }) {
   const base = margin > 0 ? config.correctCall : config.missedCall;
   return (
     <section className="rounded-lg border border-ink-700 bg-ink-900/50 px-4 py-3 sm:px-5">
-      <h3 className="font-display text-xl font-semibold text-fog-50 sm:text-2xl">Example</h3>
+      <h3 className="font-title text-xl font-semibold text-fog-50 sm:text-2xl">Example</h3>
       <p className="mt-1 text-fog-300">
         You picked Over {formatNumber(EXAMPLE.line)}. The team finishes with {formatNumber(EXAMPLE.wins, 0)} wins.
       </p>

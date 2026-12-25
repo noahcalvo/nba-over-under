@@ -49,7 +49,7 @@ export function DevSignInForm({ next }: { next: string }) {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-3">
-      <h2 className="font-display text-xl font-semibold text-fog-50">Development sign-in</h2>
+      <h2 className="font-title text-xl font-semibold text-fog-50">Development sign-in</h2>
       <label className="flex flex-col gap-1 text-sm text-fog-300">
         Name
         <input

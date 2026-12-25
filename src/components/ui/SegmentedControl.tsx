@@ -29,7 +29,7 @@ export function SegmentedControl<T extends string>({
             disabled={option.disabled}
             onClick={() => onChange(option.value)}
             className={`rounded-md px-4 py-1.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-              active ? "bg-accent text-accent-ink" : "text-fog-300 hover:text-fog-50"
+              active ? "bg-brand text-brand-ink" : "text-fog-300 hover:text-fog-50"
             }`}
           >
             {option.label}

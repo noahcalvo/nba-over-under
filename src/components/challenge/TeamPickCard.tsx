@@ -13,7 +13,7 @@ const SIDES: ReadonlyArray<{ side: Side; label: string }> = [
 ];
 
 const SIDE_BASE = "h-10 rounded-lg font-display font-bold uppercase tracking-wide";
-const SELECTED: Record<Side, string> = { OVER: "bg-over text-accent-ink", UNDER: "bg-under text-white" };
+const SELECTED: Record<Side, string> = { OVER: "bg-over text-over-ink", UNDER: "bg-under text-white" };
 
 function sideClass(side: Side, selected: Side | null): string {
   const base = `${SIDE_BASE} transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`;

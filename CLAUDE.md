@@ -19,6 +19,7 @@ Mockups: `wiremocks/`.
 - `npm test` — Vitest unit tests (`npm run test:watch` to watch); database tests run on in-memory PGlite
 - `npm run lint`, `npm run typecheck`, `npm run build`
 - `npm run db:generate -- --name <change>` after editing `src/db/schema.ts`; commit the new file in `drizzle/`
+- `npm run themes:build` — regenerate `src/app/themes.css` (see Favorite team themes)
 - `npm run db:migrate` — apply migrations to `DATABASE_URL` (Postgres). PGlite migrates itself on open.
 - `TEST_DATABASE_URL=postgres://… npm run test:pg` — row-lock concurrency tests on a real Postgres
 - `AUTH_DEV_LOGIN=1 npm run dev` — local sign-in without Google credentials: `/sign-in` shows a "Development sign-in" form
@@ -287,7 +288,10 @@ Next API.
 
 ## UI conventions
 - Dark theme only. Use tokens (`bg-ink-850`, `text-fog-400`, `text-accent`, `bg-under-deep`, …), not raw hex — team
-  colors from data are the exception.
+  colors from data and theme data (`src/lib/themes/`) are the exceptions.
+- Color roles: `accent` highlighted text, icons, focus and selection; `brand` / `brand-strong` / `brand-ink` filled
+  controls with a label; `highlight` / `highlight-soft` highlighted rows and badges; `link` links. A good result is
+  `Badge tone="positive"`, never `accent`; text on a filled Over button is `over-ink`.
 - Format numbers at the edge with `src/lib/format.ts` (one decimal, U+2212 minus, en-dash records). Compare unrounded.
 - Rosters page: points, totals and pace show two decimals (lines stay one); a pick whose team has not played is
   projected at 0 points (`projectedPoints` in `src/lib/rosters.ts`). The overview keeps "Not available".
@@ -302,6 +306,25 @@ Next API.
 - Responsive: `lg+` sidebar, below `lg` a bottom tab bar; `xl+` two-column panels; tables switch to cards by container
   width (`@container`, `@xl:` / `@2xl:`). Wide content (the draft board) scrolls inside its own container. The page
   must never scroll horizontally — check 375px and 1440px.
+
+## Favorite team themes
+Spec `docs/superpowers/specs/2026-12-25-team-themes-design.md`. A signed-in account's team sets the colors, title face,
+logo mark and pattern band for that viewer only; with none, the default look and no theme downloads (except `/account`).
+- Themed: `ink-*`, `fog-*`, the roles above and `thumb`. Never themed, because they carry meaning or identity: `over*`,
+  `under*`, `positive`, `negative`, `progress`, `seat-*`.
+- Data: `src/lib/themes/themes.ts` (the one new home for hex), `themed-teams.ts` (client-safe id list),
+  `public/themes/patterns/{TEAM}.svg`, faces in `src/app/theme-fonts.ts`. `src/app/themes.css` is generated: run
+  `npm run themes:build` after changing the data or `css.ts`, and commit it. To add or change a theme edit those; tests
+  enforce contrast and highlight distance (`rules.ts`, `THEME` in `src/config/theme.ts`; a new translucent layer in a
+  component needs its alpha there) and check the patterns and faces. Verify every claim in a `story` against a source.
+- Sync: the account (`users.favorite_team`, migration `0008_favorite_team`) is the truth; the readable cookie
+  `courtline_team` is a display hint an inline head script turns into `<html data-team>` before paint. `ThemeSync` (in
+  `AccountSlot`; `AccountThemeSync` on a page that reads the account without one) applies each server reading, newest
+  `seenAt` wins, because Next's hidden pages replay old ones. All DOM and cookie writes go through `theme-client.ts`.
+  Saved only by `PUT /api/account/favorite-team` `{ teamId | null }` (`unknown_team`); Better Auth clients can't write it.
+- Trim (`TeamTrim`) is never behind text; no class on it may set `display`. The draft room hides the top band with
+  `WithoutTopTrim`: its `data-no-top-trim` must be on a direct child of `<main>`.
+- Title faces apply through `font-title` (page and panel titles only).
 
 ## Workflow
 - Task-driven: plans in `docs/superpowers/plans/`, executed one task at a time by subagents on the lightest model that

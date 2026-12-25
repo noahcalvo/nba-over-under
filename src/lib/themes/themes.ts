@@ -104,7 +104,7 @@ export const THEMES: Readonly<Record<TeamId, TeamTheme>> = {
     brandInk: "#ffffff",
     highlight: 0.05,
     highlightSoft: 0.025,
-    title: { italic: false, sizeAdjust: null },
+    title: { italic: false, sizeAdjust: 0.48 },
   },
   // Skyline, Rocky Mountains and rainbow, 1981–82 to 1992–93: https://www.nba.com/nuggets/news/denver-nuggets-city-edition-jerseys-110118
   DEN: {

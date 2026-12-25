@@ -1,5 +1,6 @@
 import {
   Archivo_Narrow,
+  Bevan,
   Cinzel,
   Exo_2,
   Germania_One,
@@ -9,7 +10,6 @@ import {
   Righteous,
   Rokkitt,
   Russo_One,
-  Rye,
   Squada_One,
   Teko,
 } from "next/font/google";
@@ -26,7 +26,7 @@ const exo2 = Exo_2({ weight: "700", style: "italic", subsets: ["latin"], preload
 const lilitaOne = Lilita_One({ weight: "400", subsets: ["latin"], preload: false, display: "swap" });
 const racingSansOne = Racing_Sans_One({ weight: "400", subsets: ["latin"], preload: false, display: "swap" });
 const russoOne = Russo_One({ weight: "400", subsets: ["latin"], preload: false, display: "swap" });
-const rye = Rye({ weight: "400", subsets: ["latin"], preload: false, display: "swap" });
+const bevan = Bevan({ weight: "400", subsets: ["latin"], preload: false, display: "swap" });
 const teko = Teko({ weight: "700", subsets: ["latin"], preload: false, display: "swap" });
 const germaniaOne = Germania_One({ weight: "400", subsets: ["latin"], preload: false, display: "swap" });
 
@@ -38,7 +38,7 @@ export const THEME_FONTS: Readonly<Record<TeamId, string>> = {
   CHA: josefinSans.style.fontFamily,
   CHI: squadaOne.style.fontFamily,
   CLE: cinzel.style.fontFamily,
-  DAL: rye.style.fontFamily,
+  DAL: bevan.style.fontFamily,
   DEN: russoOne.style.fontFamily,
   DET: teko.style.fontFamily,
   GSW: lilitaOne.style.fontFamily,

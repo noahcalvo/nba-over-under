@@ -168,7 +168,7 @@ from general knowledge, not from a source found in research: confirm it, or rewo
 | CHA | 1988 teal and purple | pinstripes over honeycomb | teal | Josefin Sans | honeycomb |
 | CHI | 90s black alternate | red pinstripes, joined with the diamond of the classic home and road shorts | pale red | Squada One | |
 | CLE | 1970 wine and gold | crossed rapiers (sword "C") | gold | Cinzel | |
-| DAL | 1980s "M hat" | green Stetsons, western stitching | sky blue | Rye | |
+| DAL | 1980s "M hat" | green Stetsons, western stitching | sky blue | Bevan | |
 | DEN | 1981–93 skyline | rainbow bands, city, mountains | gold | Russo One | |
 | DET | 1996–2001 teal | hot-rod flames | teal | Teko | |
 | GSW | "The City" | suspension bridge cables | gold | Lilita One | |

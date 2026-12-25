@@ -47,7 +47,7 @@
 | `src/lib/themes/boot.ts` | the inline script's text |
 | `src/lib/themes/sync.ts` | which account value wins |
 | `src/app/themes.css` | generated from `css.ts`, committed |
-| `src/app/themes/patterns/{TEAM}.svg` | the pattern art |
+| `public/themes/patterns/{TEAM}.svg` | the pattern art |
 | `src/app/theme-fonts.ts` | `next/font` title faces |
 | `src/components/theme/` | `TeamTrim`, `TopTrim`, `ThemeSync`, `theme-client.ts`, `FavoriteTeamPanel` |
 
@@ -137,8 +137,8 @@ function themeFailures(tokens: ThemeTokens, options?: { distinct?: boolean }): R
 ### Task 3: Theme CSS, title font and first paint
 
 **Files:**
-- Create: `src/lib/themes/{css,boot}.ts` and tests, `src/app/themes.css` (generated), `src/app/themes/patterns/MIN.svg`, `src/app/theme-fonts.ts`
-- Modify: `src/app/layout.tsx`, `src/app/globals.css` (import `themes.css`), `package.json`
+- Create: `src/lib/themes/{css,boot}.ts` and tests, `src/app/themes.css` (generated), `public/themes/patterns/MIN.svg`, `src/app/theme-fonts.ts`
+- Modify: `src/app/layout.tsx`, `src/app/globals.css` (import `themes.css`), `next.config.ts`, `package.json`
 
 **Interfaces:**
 - Consumes: `THEMES`, `themeTokens`, `THEME`
@@ -147,12 +147,17 @@ function themeFailures(tokens: ThemeTokens, options?: { distinct?: boolean }): R
 - [ ] **Step 1: Failing CSS test.** `expect(themesCss(all)).toMatchFileSnapshot("../../app/themes.css")`, and unit assertions for one theme's block. `themes:build` is `vitest run src/lib/themes/css.test.ts -u`. The file starts with a "generated, run npm run themes:build" comment. Per team it holds:
 
 ```css
-[data-team="MIN"] { --color-ink-950: …; /* every themed token */ --title-style: normal; --title-size-adjust: none; }
-[data-team="MIN"] .team-trim { background-image: url("./themes/patterns/MIN.svg"); }
-html[data-team="MIN"] .team-mark { background-image: url("https://cdn.nba.com/logos/nba/1610612750/primary/D/logo.svg"); }
+[data-team="MIN"] {
+  --color-ink-950: …; /* every themed token */
+  --title-style: normal; --title-size-adjust: none;
+  --team-pattern: url("/themes/patterns/MIN.svg");
+  --team-mark: url("https://cdn.nba.com/logos/nba/1610612750/primary/D/logo.svg");
+}
 ```
 
-plus `[data-team="none"]` with the default token values (for the picker's "No team" tile), and shared rules: `.team-trim` and `.team-mark` hidden unless a team is set; `.team-ball` hidden when a team is set and `html` lacks `data-mark="failed"`; `.team-trim` hidden under `prefers-contrast: more` and `forced-colors: active`; `html[data-team] a.text-link:not(.nav-link)` underlined with a 3px offset.
+`.team-trim` and `.team-mark` read those properties as their `background-image`. They must be custom properties, not per-team selectors on the bands: a picker tile sets its own `data-team` inside a themed page, and only inheritance picks the nearest one. The paths are absolute because a relative URL in a custom property is ambiguous. `next.config.ts` serves `/themes/:path*` with `Cache-Control: public, max-age=86400, stale-while-revalidate=604800`.
+
+The file also holds `[data-team="none"]` with the default token values and `--team-pattern: none` (for the picker's "No team" tile), and shared rules: `.team-trim` and `.team-mark` hidden unless a team is set; `.team-ball` hidden when a team is set and `html` lacks `data-mark="failed"`; `.team-trim` hidden under `prefers-contrast: more` and `forced-colors: active`; `html[data-team] a.text-link:not(.nav-link)` underlined with a 3px offset.
 - [ ] **Step 2: Failing boot tests**, running the script with a fake `document`: `courtline_team=MIN` sets `data-team="MIN"`; each of `courtline_team=XXX`, `=min`, `=%3Cscript%3E`, `=none`, an empty string, and a `cookie` getter that throws sets nothing and doesn't throw; `other=1; courtline_team=MIN` works.
 - [ ] **Step 3: Implement.** In the root layout: `suppressHydrationWarning` on `<html>`, the script in `<head>` (see the "Themes" section of `node_modules/next/dist/docs/01-app/02-guides/preventing-flash-before-hydration.md`), and one `<style>` mapping `[data-team="X"]{--font-title:…}` from `THEME_FONTS`. Fonts use `next/font/google` with `preload: false`, `display: "swap"`. Export the pattern SVG from the mockup's `trees` generator, with `width`, `height` and `viewBox`. Add `nav-link` to the league switcher's `text-link` item.
 - [ ] **Step 4: Verify in a production build** on `/sign-in` and `/challenge/how-it-works` (see Global Constraints), and in dev on `/l/demo`: with `document.cookie="courtline_team=MIN; path=/"` a reload is themed on the first frame, titles use Germania One, the console has no hydration warning, and the network shows one theme font. Without the cookie, no theme font or pattern is requested.
@@ -165,7 +170,7 @@ plus `[data-team="none"]` with the default token values (for the picker's "No te
 - Modify: `src/components/shell/{AppShell,Logo}.tsx`, `src/components/challenge/ChallengeShell.tsx`, `src/components/nba/NbaShell.tsx`, `src/app/{page,not-found}.tsx`, `src/app/{home,account,sign-in}/page.tsx`, `src/app/i/[token]/page.tsx`
 
 **Interfaces:**
-- Produces: `TeamTrim({ placement, pattern }: { placement: "top" | "sidebar" | "page" | "tile"; pattern?: TeamId })`, a decorative `aria-hidden` div; `TopTrim()`, a client component for `AppShell` that renders nothing when `useSelectedLayoutSegment()` is `"draft"`
+- Produces: `TeamTrim({ placement }: { placement: "top" | "sidebar" | "page" | "tile" })`, a decorative `aria-hidden` div; `TopTrim()`, a client component for `AppShell` that renders nothing when `useSelectedLayoutSegment()` is `"draft"`
 
 - [ ] **Step 1: Build the bands.** Top: 72px from `lg`, 40px below, full width of the main column, first thing in `main`, cancelling its padding. Sidebar: 112px, full width, directly above the account control, shrinking to nothing when the sidebar is short. Page: the top band's sizes, across the viewport. Patterns repeat sideways and sit on the band's bottom edge.
 - [ ] **Step 2: Logo.** The ball gets `team-ball`; a sibling `team-mark` span of the same size shows the mark, contained and centered. The link's accessible name stays "Courtline home".
@@ -227,7 +232,7 @@ One task per batch, in this order:
 | 10 | NYK, OKC, ORL, PHI, PHX, POR | PHI Caslon and the Declaration |
 | 11 | SAC, SAS, TOR, UTA, WAS | |
 
-**Files, each batch:** add to `src/lib/themes/themes.ts`, `src/app/theme-fonts.ts`, `src/app/themes/patterns/`; regenerate `src/app/themes.css`
+**Files, each batch:** add to `src/lib/themes/themes.ts`, `src/app/theme-fonts.ts`, `public/themes/patterns/`; regenerate `src/app/themes.css`
 
 - [ ] **Step 1: Confirm the marked facts** with a web search. Found: keep the claim and note the source URL in a comment beside the theme. Not found: reword the story so it doesn't claim it.
 - [ ] **Step 2: Add the themes** from the mockup's `T` rows, with the fonts in the spec's table. Run the rule tests and tune until they pass, keeping the hue. Prefer a weaker highlight, then a darker base, then a lighter accent.

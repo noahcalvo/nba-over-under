@@ -232,6 +232,8 @@ Each theme has a one-sentence story, shown in the picker.
 
 - Someone with no favorite team downloads at most 10 KB more, compressed, on a page load, and no pattern, mark or theme
   font.
+  The exception is `/account`: the picker shows every team's pattern, so its tiles may load up to 100 KB in all; past
+  that, tiles below the fold load as they come into view.
 - A themed page adds one pattern (at most 6 KB compressed), one mark (the largest, the Celtics', is 39 KB before
   compression) and one font.
 - Page shells stay prerendered. No page gains a database query.

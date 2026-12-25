@@ -286,4 +286,93 @@ export const THEMES: Readonly<Record<TeamId, TeamTheme>> = {
     highlightSoft: 0.03,
     title: { italic: false, sizeAdjust: null },
   },
+  // The "NYK Subway Token" logo, introduced 1995–96: https://www.nba.com/knicks/knicks-logos
+  // Mosaic tile signs in New York subway stations: https://en.wikipedia.org/wiki/New_York_City_Subway_tiles
+  NYK: {
+    teamId: "NYK",
+    story: "Subway station mosaic in blue, orange and white, a nod to the subway-token logo the Knicks introduced in 1995–96.",
+    base: "#050e24",
+    tint: "#3f70c8",
+    accent: "#ff9c4a",
+    brand: "#f58426",
+    brandStrong: "#e0741a",
+    brandInk: "#160a02",
+    highlight: 0.06,
+    highlightSoft: 0.03,
+    title: { italic: false, sizeAdjust: 0.55 },
+  },
+  // Yellow for the sun, red-orange for the sunset, said at the 2008 unveiling: https://www.espn.co.uk/nba/news/story?id=3568051
+  OKC: {
+    teamId: "OKC",
+    story: "An Oklahoma sunset split by a thunderbolt: when the team chose its colors in 2008, yellow stood for the sun and red-orange for the sunset.",
+    base: "#041022",
+    tint: "#3470ac",
+    accent: "#6cc3ff",
+    brand: "#007ac1",
+    brandStrong: "#0069a8",
+    brandInk: "#ffffff",
+    highlight: 0.045,
+    highlightSoft: 0.022,
+    title: { italic: false, sizeAdjust: 0.63 },
+  },
+  // 1989: pinstripes, silver stars in the lettering and on the shorts: https://www.nba.com/magic/email/cj
+  // Pinstripes and a star on the shorts again for 2025–26: https://www.nba.com/news/magic-unveil-new-logo-uniforms-2025-26
+  ORL: {
+    teamId: "ORL",
+    story: "Pinstripes and stars from the first uniforms of 1989, both brought back in the 2025 redesign.",
+    base: "#060a14",
+    tint: "#4a70b8",
+    accent: "#92bdff",
+    brand: "#0a63dc",
+    brandStrong: "#0855c0",
+    brandInk: "#ffffff",
+    highlight: 0.06,
+    highlightSoft: 0.03,
+    title: { italic: false, sizeAdjust: null },
+  },
+  // 13 stars for the colonies on the 1963–65 shorts: https://bleacherreport.com/articles/1738722-ranking-the-best-jersey-designs-in-philadelphia-76ers-history
+  // The circle of stars on those shorts: https://www.nba.com/sixers/76ers-jersey-history
+  // The Declaration was set in Caslon: https://www.library.upenn.edu/events/typography-independence/makers-blog/printing-and-type
+  PHI: {
+    teamId: "PHI",
+    story: "A ring of 13 stars for the 13 colonies, as on the 1963–65 shorts, and titles in Caslon, the type of the first printed Declaration of Independence.",
+    base: "#060f29",
+    tint: "#4260ae",
+    accent: "#b3c8ff",
+    brand: "#d8143f",
+    brandStrong: "#b91036",
+    brandInk: "#ffffff",
+    highlight: 0.045,
+    highlightSoft: 0.022,
+    title: { italic: false, sizeAdjust: 0.49 },
+  },
+  // Sunburst uniforms on purple, debuted 7 November 1992 in Charles Barkley's first game as a Sun: https://www.nba.com/suns/news/they-re-back
+  PHX: {
+    teamId: "PHX",
+    story: "A rising sun on purple, for the sunburst uniforms of 1992 that debuted in Charles Barkley's first regular-season game as a Sun.",
+    base: "#130a2a",
+    tint: "#6a48c0",
+    accent: "#ffa53d",
+    brand: "#e56020",
+    brandStrong: "#cc5419",
+    brandInk: "#180800",
+    highlight: 0.06,
+    highlightSoft: 0.03,
+    title: { italic: true, sizeAdjust: null },
+  },
+  // Ramsay's "trademark polyester plaid jacket": https://www.si.com/si-wire/2014/04/30/trail-blazers-wear-plaid-patches-honoring-dr-jack-ramsay
+  // Red and black plaid side panel on the 2021–22 City uniform, for him: https://www.nba.com/blazers/forwardcenter/team-celebrates-history-and-consistency-2021-22-city-edition-uniforms
+  POR: {
+    teamId: "POR",
+    story: "Plaid for Dr. Jack Ramsay's sideline jackets, in red and black like the plaid side panels of the 2021–22 City uniforms.",
+    base: "#0c0a0a",
+    tint: "#a05050",
+    accent: "#f1e4d2",
+    brand: "#c4232c",
+    brandStrong: "#a81c25",
+    brandInk: "#ffffff",
+    highlight: 0.06,
+    highlightSoft: 0.03,
+    title: { italic: false, sizeAdjust: null },
+  },
 };

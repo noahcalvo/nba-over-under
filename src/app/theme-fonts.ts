@@ -2,14 +2,20 @@ import {
   Archivo_Narrow,
   Barlow_Condensed,
   Bevan,
+  Big_Shoulders,
   Cinzel,
   Exo_2,
   Fjalla_One,
+  Fredoka,
+  Fugaz_One,
   Germania_One,
   Grenze,
   Josefin_Sans,
+  Kanit,
+  Libre_Caslon_Text,
   Lilita_One,
   Lobster,
+  Passion_One,
   Pacifico,
   Playfair_Display,
   Racing_Sans_One,
@@ -41,6 +47,12 @@ const pacifico = Pacifico({ weight: "400", subsets: ["latin"], preload: false, d
 const grenze = Grenze({ weight: "700", subsets: ["latin"], preload: false, display: "swap" });
 const playfairDisplay = Playfair_Display({ weight: "700", subsets: ["latin"], preload: false, display: "swap" });
 const germaniaOne = Germania_One({ weight: "400", subsets: ["latin"], preload: false, display: "swap" });
+const passionOne = Passion_One({ weight: "700", subsets: ["latin"], preload: false, display: "swap" });
+const bigShoulders = Big_Shoulders({ weight: "700", subsets: ["latin"], preload: false, display: "swap" });
+const fugazOne = Fugaz_One({ weight: "400", subsets: ["latin"], preload: false, display: "swap" });
+const libreCaslonText = Libre_Caslon_Text({ weight: "700", subsets: ["latin"], preload: false, display: "swap" });
+const kanit = Kanit({ weight: "700", style: "italic", subsets: ["latin"], preload: false, display: "swap" });
+const fredoka = Fredoka({ weight: "700", subsets: ["latin"], preload: false, display: "swap" });
 
 /** Each themed team's `font-family` value for `--font-title`. */
 export const THEME_FONTS: Readonly<Record<TeamId, string>> = {
@@ -63,4 +75,10 @@ export const THEME_FONTS: Readonly<Record<TeamId, string>> = {
   MIL: grenze.style.fontFamily,
   MIN: germaniaOne.style.fontFamily,
   NOP: playfairDisplay.style.fontFamily,
+  NYK: passionOne.style.fontFamily,
+  OKC: bigShoulders.style.fontFamily,
+  ORL: fugazOne.style.fontFamily,
+  PHI: libreCaslonText.style.fontFamily,
+  PHX: kanit.style.fontFamily,
+  POR: fredoka.style.fontFamily,
 };

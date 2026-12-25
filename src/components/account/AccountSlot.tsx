@@ -1,5 +1,6 @@
 import { Suspense } from "react";
-import { getAccount } from "@/server/account";
+import { ThemeSync } from "@/components/theme/ThemeSync";
+import { readAccount } from "@/server/account";
 import { AccountMenu, type AccountPlacement } from "./AccountMenu";
 
 /** Same footprint as the loaded control, so the header and sidebar don't shift when the account arrives. */
@@ -21,7 +22,13 @@ function AccountFallback({ placement }: { placement: AccountPlacement }) {
 }
 
 async function Account({ placement }: { placement: AccountPlacement }) {
-  return <AccountMenu account={await getAccount()} placement={placement} />;
+  const { account, seenAt } = await readAccount();
+  return (
+    <>
+      <ThemeSync team={account?.favoriteTeam ?? null} seenAt={seenAt} />
+      <AccountMenu account={account} placement={placement} />
+    </>
+  );
 }
 
 /**

@@ -187,6 +187,8 @@ export const users = pgTable("users", {
   email: text("email").notNull().unique("users_email_unique"),
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
+  /** A team id, or null for the default look. Declared to Better Auth as a field clients can't write. */
+  favoriteTeam: text("favorite_team"),
   createdAt: createdAt(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

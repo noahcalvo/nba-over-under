@@ -7,9 +7,23 @@ function literal(value: unknown): string {
 }
 
 /**
+ * The team a `document.cookie` string names: the first cookie called `key` (`name=`) wins, and only an id in `ids`
+ * counts. The boot script embeds this function's source, so it must use nothing but its arguments.
+ */
+export function teamFromCookie(cookie: string, key: string, ids: readonly TeamId[]): TeamId | null {
+  const part = cookie
+    .split(";")
+    .map((entry) => entry.trim())
+    .find((entry) => entry.indexOf(key) === 0);
+  const id = part === undefined ? null : part.slice(key.length);
+  return id !== null && ids.indexOf(id) !== -1 ? id : null;
+}
+
+/**
  * The inline script for `<head>`: marks `<html>` with the cookie's team before the first paint. Only a known team id
  * is accepted, and anything that goes wrong leaves the default look.
  */
 export function bootScript(teamIds: readonly TeamId[]): string {
-  return `(function(){try{var ids=${literal(teamIds)},key=${literal(`${THEME.cookie}=`)},parts=document.cookie.split(";");for(var i=0;parts.length>i;i++){var part=parts[i].trim();if(part.indexOf(key)===0){var id=part.slice(key.length);if(ids.indexOf(id)!==-1)document.documentElement.setAttribute("data-team",id);return}}}catch(e){}})()`;
+  const key = literal(`${THEME.cookie}=`);
+  return `(function(){try{var id=(${teamFromCookie.toString()})(document.cookie,${key},${literal(teamIds)});if(id)document.documentElement.setAttribute("data-team",id)}catch(e){}})()`;
 }

@@ -24,7 +24,11 @@ function buildAuth(db: Db, config: AuthConfig) {
       provider: "pg",
       schema: { users, authSessions, authAccounts, authVerifications },
     }),
-    user: { modelName: "users" },
+    user: {
+      modelName: "users",
+      // `input: false`: only our own endpoint writes it, never sign-up, update-user or a provider profile.
+      additionalFields: { favoriteTeam: { type: "string", required: false, input: false } },
+    },
     session: {
       modelName: "authSessions",
       expiresIn: ACCESS.sessionIdleDays * 24 * 60 * 60,

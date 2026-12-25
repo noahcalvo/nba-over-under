@@ -2,8 +2,9 @@
 
 import { ChevronDown, LogIn } from "lucide-react";
 import Image from "next/image";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { forgetTeam } from "@/components/theme/theme-client";
 import { buttonClasses } from "@/components/ui/Button";
 import type { Account } from "@/server/account";
 import { authClient } from "./auth-client";
@@ -92,7 +93,6 @@ function SignInButton({ placement }: { placement: AccountPlacement }) {
 }
 
 function SignedInMenu({ account, placement }: { account: Account; placement: AccountPlacement }) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -125,9 +125,10 @@ function SignedInMenu({ account, placement }: { account: Account; placement: Acc
     try {
       await authClient.signOut();
     } finally {
-      setOpen(false);
-      setSigningOut(false);
-      router.refresh();
+      // A full load, not a refresh: no page Next kept hidden survives it with the account or its team. It runs even
+      // after a failed request; if the session is still there, the next page brings the account's team back.
+      forgetTeam();
+      window.location.reload();
     }
   }
 

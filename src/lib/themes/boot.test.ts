@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bootScript } from "./boot";
+import { bootScript, teamFromCookie } from "./boot";
 
 /** Runs the script against a fake `document`; returns the attributes it set on `<html>`. */
 function run(cookie: string | (() => string), script = bootScript(["MIN"])): Record<string, string> {
@@ -51,5 +51,24 @@ describe("bootScript", () => {
     const script = bootScript(["MIN", "</script><script>alert(1)</script>"]);
     expect(script).not.toContain("<");
     expect(run("courtline_team=MIN", script)).toEqual({ "data-team": "MIN" });
+  });
+});
+
+// The browser's sync reads the cookie with the same function the script embeds.
+describe("teamFromCookie", () => {
+  const read = (cookie: string) => teamFromCookie(cookie, "courtline_team=", ["MIN", "BOS"]);
+
+  it("reads a known id", () => {
+    expect(read("other=1; courtline_team=BOS")).toBe("BOS");
+  });
+
+  it("lets the first match win, known or not", () => {
+    expect(read("courtline_team=MIN; courtline_team=BOS")).toBe("MIN");
+    expect(read("courtline_team=XXX; courtline_team=BOS")).toBeNull();
+  });
+
+  it("reads null without one", () => {
+    expect(read("")).toBeNull();
+    expect(read("courtline_team=NYK")).toBeNull();
   });
 });

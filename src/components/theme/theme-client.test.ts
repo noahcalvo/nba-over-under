@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { teamMarkUrl } from "@/lib/nba-logo";
 
+// Only MIN has a theme here, so another team stays an example of one without, however many themes there are.
+vi.mock("@/lib/themes/themed-teams", () => ({ THEMED_TEAM_IDS: ["MIN"] }));
+
 const MARK = teamMarkUrl(1610612750);
 
 type Client = typeof import("./theme-client");

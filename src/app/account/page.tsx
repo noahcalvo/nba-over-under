@@ -4,12 +4,14 @@ import { Suspense } from "react";
 import { AccountSlot } from "@/components/account/AccountSlot";
 import { LegacyClaim } from "@/components/account/LegacyClaim";
 import { Logo } from "@/components/shell/Logo";
+import { FavoriteTeamPanel } from "@/components/theme/FavoriteTeamPanel";
 import { TrimmedPage } from "@/components/theme/TeamTrim";
 import { PageFallback } from "@/components/ui/PageFallback";
 import { Panel } from "@/components/ui/Panel";
 import { startSignInHref } from "@/lib/access/next-path";
 import { managerLabel } from "@/lib/league/managers";
-import { getAccount } from "@/server/account";
+import { pickerTeams } from "@/lib/themes/picker";
+import { readAccount } from "@/server/account";
 import { getLegacyItems } from "@/server/legacy";
 
 export const metadata: Metadata = { title: "Account" };
@@ -31,7 +33,7 @@ export default function AccountPage() {
 }
 
 async function AccountContent() {
-  const account = await getAccount();
+  const { account, seenAt } = await readAccount();
   if (!account) redirect(startSignInHref("/account"));
   const legacy = await getLegacyItems();
   const items = legacy && {
@@ -53,6 +55,7 @@ async function AccountContent() {
       <Panel title="From before sign-in" bodyClassName="py-1">
         <LegacyClaim items={items} />
       </Panel>
+      <FavoriteTeamPanel teams={pickerTeams()} team={account.favoriteTeam} seenAt={seenAt} />
     </div>
   );
 }

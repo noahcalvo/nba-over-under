@@ -2,6 +2,7 @@
 
 import { ChevronDown, LogIn } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { forgetTeam } from "@/components/theme/theme-client";
@@ -62,8 +63,8 @@ function AccountAvatar({ account, small = false }: { account: Account; small?: b
 
 /**
  * The account control in the shells: a "Sign in" link when signed out, otherwise the avatar and name with a menu to
- * sign out. Signed in, it asks the session route once on mount: server renders read the session without refreshing
- * it, so this route-handler call is what renews the session and its cookie.
+ * pick a favorite team or sign out. Signed in, it asks the session route once on mount: server renders read the session
+ * without refreshing it, so this route-handler call is what renews the session and its cookie.
  */
 export function AccountMenu({ account, placement }: { account: Account | null; placement: AccountPlacement }) {
   if (!account) return <SignInButton placement={placement} />;
@@ -152,11 +153,22 @@ function SignedInMenu({ account, placement }: { account: Account; placement: Acc
       className={`absolute z-40 rounded-lg border border-ink-600 bg-ink-900 p-2 shadow-xl ${MENU_POSITION[placement]}`}
     >
       <p className="truncate border-b border-ink-700 px-3 pb-2 pt-1 text-sm text-fog-300">{account.email}</p>
+      <Link
+        href="/account#favorite-team"
+        onClick={() => {
+          setOpen(false);
+          // Already at that address (a second click on /account), the router doesn't scroll again.
+          document.getElementById("favorite-team")?.scrollIntoView();
+        }}
+        className="mt-2 block rounded-md px-3 py-2 text-sm font-semibold hover:bg-ink-800"
+      >
+        Favorite team
+      </Link>
       <button
         type="button"
         onClick={signOut}
         disabled={signingOut}
-        className="mt-2 block w-full rounded-md px-3 py-2 text-left text-sm font-semibold hover:bg-ink-800 disabled:opacity-40"
+        className="block w-full rounded-md px-3 py-2 text-left text-sm font-semibold hover:bg-ink-800 disabled:opacity-40"
       >
         Sign out
       </button>

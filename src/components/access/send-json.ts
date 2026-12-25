@@ -1,7 +1,10 @@
-export type SendResult = { ok: true; data: Record<string, unknown> } | { ok: false; message: string };
+export type SendResult =
+  | { ok: true; data: Record<string, unknown> }
+  /** `code` is the server's error; absent when no answer of ours came back, and `message` is then made up here. */
+  | { ok: false; message: string; code?: string };
 
 /** Sends a JSON request to one of our API routes and turns any failure into a message for the user. */
-export async function sendJson(url: string, method: "POST" | "DELETE", body?: unknown): Promise<SendResult> {
+export async function sendJson(url: string, method: "POST" | "PUT" | "DELETE", body?: unknown): Promise<SendResult> {
   try {
     const response = await fetch(url, {
       method,
@@ -11,7 +14,11 @@ export async function sendJson(url: string, method: "POST" | "DELETE", body?: un
     const data: unknown = await response.json().catch(() => ({}));
     const record = data && typeof data === "object" ? (data as Record<string, unknown>) : {};
     if (!response.ok) {
-      return { ok: false, message: typeof record.message === "string" ? record.message : "Something went wrong." };
+      return {
+        ok: false,
+        message: typeof record.message === "string" ? record.message : "Something went wrong.",
+        code: typeof record.error === "string" ? record.error : undefined,
+      };
     }
     return { ok: true, data: record };
   } catch {

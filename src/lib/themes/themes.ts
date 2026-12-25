@@ -381,9 +381,9 @@ export const THEMES: Readonly<Record<TeamId, TeamTheme>> = {
   // Buttons are silver, not purple: a purple button would read as an Under control.
   SAC: {
     teamId: "SAC",
-    story: "The checkered-flag side panels of the half-black, half-purple alternate uniforms the Kings wore from 1994 to 1997.",
-    base: "#0e0a14",
-    tint: "#7a5aa8",
+    story: "The checkered-flag side panel from the half-black, half-purple alternate uniforms the Kings wore from 1994 to 1997, turned on its side between the two colors.",
+    base: "#0b0917",
+    tint: "#5c4cb0",
     accent: "#cfd6de",
     brand: "#cfd6de",
     brandStrong: "#b7bfca",
@@ -415,8 +415,8 @@ export const THEMES: Readonly<Record<TeamId, TeamTheme>> = {
   TOR: {
     teamId: "TOR",
     story: "Claw-cut pinstripes like those on the purple uniforms the Raptors started out in, in 1995, torn across by three red slashes of our own.",
-    base: "#110a1e",
-    tint: "#7550a8",
+    base: "#0f0a24",
+    tint: "#5f42c8",
     accent: "#d0d5e0",
     brand: "#ce1141",
     brandStrong: "#b20e38",

@@ -627,20 +627,20 @@
 }
 
 [data-team="SAC"] {
-  --color-ink-950: #0e0a14;
-  --color-ink-900: #130e1b;
-  --color-ink-850: #181121;
-  --color-ink-800: #1d1529;
-  --color-ink-700: #271c36;
-  --color-ink-600: #352749;
-  --color-fog-50: #f8f7fb;
-  --color-fog-300: #bfc1d4;
-  --color-fog-400: #9ea3ba;
+  --color-ink-950: #0b0917;
+  --color-ink-900: #0f0c1f;
+  --color-ink-850: #120f25;
+  --color-ink-800: #16122c;
+  --color-ink-700: #1e183a;
+  --color-ink-600: #28214e;
+  --color-fog-50: #f7f6fb;
+  --color-fog-300: #bbbfd5;
+  --color-fog-400: #9aa1bb;
   --color-accent: #cfd6de;
   --color-brand: #cfd6de;
   --color-brand-strong: #b7bfca;
   --color-brand-ink: #150c24;
-  --color-thumb: #0e0a14;
+  --color-thumb: #0b0917;
   --color-link: #cfd6de;
   --color-highlight: rgb(207 214 222 / 0.06);
   --color-highlight-soft: rgb(207 214 222 / 0.03);
@@ -677,20 +677,20 @@
 }
 
 [data-team="TOR"] {
-  --color-ink-950: #110a1e;
-  --color-ink-900: #160e25;
-  --color-ink-850: #1a102a;
-  --color-ink-800: #1f1431;
-  --color-ink-700: #281a3e;
-  --color-ink-600: #352350;
-  --color-fog-50: #f8f6fb;
-  --color-fog-300: #bec0d4;
-  --color-fog-400: #9da2ba;
+  --color-ink-950: #0f0a24;
+  --color-ink-900: #130d2c;
+  --color-ink-850: #160f33;
+  --color-ink-800: #1a123b;
+  --color-ink-700: #21174a;
+  --color-ink-600: #2c1e5f;
+  --color-fog-50: #f7f6fc;
+  --color-fog-300: #bbbed8;
+  --color-fog-400: #9ba0be;
   --color-accent: #d0d5e0;
   --color-brand: #ce1141;
   --color-brand-strong: #b20e38;
   --color-brand-ink: #ffffff;
-  --color-thumb: #110a1e;
+  --color-thumb: #0f0a24;
   --color-link: #d0d5e0;
   --color-highlight: rgb(208 213 224 / 0.06);
   --color-highlight-soft: rgb(208 213 224 / 0.03);

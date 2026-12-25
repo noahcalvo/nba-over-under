@@ -8,6 +8,8 @@ export const FIXED_COLORS = {
   positive: "#86f53c",
   negative: "#ff4d6d",
   progress: "#2f8fff",
+  "over-deep": "#17320c",
+  "under-deep": "#2b1a5c",
 } as const;
 
 export function themeTokens(theme: TeamTheme): ThemeTokens {

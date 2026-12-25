@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { themeFailures } from "./rules";
+import { themeChecks, themeFailures } from "./rules";
 import { THEMES } from "./themes";
 import { FIXED_COLORS, themeTokens } from "./tokens";
 import { THEME_TOKENS, type ThemeToken, type ThemeTokens } from "./types";
@@ -76,6 +76,82 @@ describe("themes", () => {
   });
 });
 
+/** Every check, written out here so that one dropped from the rules fails this list. */
+function expectedChecks(): string[] {
+  const surfaces = [
+    "ink-950",
+    "ink-900",
+    "ink-850",
+    "ink-800",
+    "highlight over ink-950",
+    "highlight over ink-900",
+    "highlight over ink-850",
+    "highlight-soft over ink-950",
+    "highlight-soft over ink-900",
+    "highlight-soft over ink-850",
+  ];
+  const texts = ["fog-50", "fog-300", "fog-400", "accent", "link", "over", "under", "positive", "negative"];
+  const badges = [
+    "positive on positive 10%",
+    "positive on positive 15%",
+    "negative on negative 10%",
+    "negative on negative 15%",
+  ];
+  const frames = [
+    { surface: "over 6%", own: "over" },
+    { surface: "under 8%", own: "under" },
+    { surface: "over-deep 20%", own: "over" },
+    { surface: "under-deep 40%", own: "under" },
+  ];
+  return [
+    ...texts.flatMap((text) => surfaces.map((surface) => `text: ${text} on ${surface}`)),
+    "text: accent on accent 15% over ink-850",
+    "text: accent on highlight over highlight over ink-850",
+    "text: accent on highlight over highlight-soft over ink-900",
+    ...badges.flatMap((badge) => ["ink-950", "ink-900", "ink-850"].map((ink) => `text: ${badge} over ${ink}`)),
+    ...frames.flatMap(({ surface, own }) =>
+      ["fog-50", "fog-300", "fog-400", "positive", "negative", own].map((text) => `text: ${text} on ${surface} over ink-850`),
+    ),
+    "button: brand-ink on brand",
+    "button: brand-ink on brand-strong",
+    ...["accent", "progress"].flatMap((shape) => surfaces.map((surface) => `shape: ${shape} on ${surface}`)),
+    "distinct: accent vs over",
+    "distinct: accent vs under",
+    "distinct: accent vs negative",
+  ];
+}
+
+describe("themeChecks", () => {
+  const min = themeTokens(THEMES.MIN);
+  const names = (checks: ReturnType<typeof themeChecks>) => checks.map(({ rule, pair }) => `${rule}: ${pair}`);
+
+  it("checks exactly these pairs", () => {
+    expect(names(themeChecks(min)).sort()).toEqual(expectedChecks().sort());
+  });
+
+  it("leaves only the distinct rule out when asked", () => {
+    expect(names(themeChecks(min, { distinct: false })).sort()).toEqual(
+      expectedChecks()
+        .filter((name) => !name.startsWith("distinct"))
+        .sort(),
+    );
+  });
+
+  it("holds each rule to its own threshold", () => {
+    const thresholds = new Set(themeChecks(min).map((check) => `${check.rule} ${check.min}`));
+    expect([...thresholds].sort()).toEqual(["button 4.5", "distinct 0.15", "shape 3", "text 4.5"]);
+  });
+
+  it.each([
+    ["accent on highlight over highlight over ink-850", 8.98],
+    ["accent on highlight over highlight-soft over ink-900", 10.48],
+    ["negative on negative 15% over ink-850", 4.95],
+    ["fog-400 on under-deep 40% over ink-850", 7.14],
+  ])("composites %s", (pair, ratio) => {
+    expect(themeChecks(min).find((check) => check.pair === pair)?.value).toBeCloseTo(ratio, 2);
+  });
+});
+
 describe("themeFailures", () => {
   const min = themeTokens(THEMES.MIN);
 
@@ -110,7 +186,12 @@ describe("themeFailures", () => {
       "accent on ink-900",
       "accent on ink-850",
       "accent on ink-800",
+      "accent on highlight over ink-950",
+      "accent on highlight over ink-900",
       "accent on highlight over ink-850",
+      "accent on highlight-soft over ink-950",
+      "accent on highlight-soft over ink-900",
+      "accent on highlight-soft over ink-850",
     ]);
   });
 

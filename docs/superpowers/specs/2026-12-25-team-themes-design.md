@@ -177,7 +177,7 @@ from general knowledge, not from a source found in research: confirm it, or rewo
 | LAC | 2024 nautical identity | signal flags reading L, A, C | pacific blue | Lobster | |
 | LAL | "Forum blue" purple and gold | arches with Minneapolis stars | gold | Barlow Condensed italic | arches as the Forum's |
 | MEM | Music editions | record grooves | light blue | Fjalla One | Beale Street link |
-| MIA | Vice | neon sunset, palms | blue gale | Yellowtail | |
+| MIA | Vice | neon sunset, palms | blue gale | Pacifico | |
 | MIL | 1977–93 "Irish Rainbow" | nested green chevrons | cream | Grenze | |
 | MIN | Garnett-era black alternate | green pines on black | ice blue | Germania One | |
 | NOP | New Orleans ironwork | wrought-iron scrolls | gold | Playfair Display | French Quarter wording |

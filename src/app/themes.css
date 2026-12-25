@@ -327,20 +327,20 @@
 }
 
 [data-team="LAL"] {
-  --color-ink-950: #110a1b;
-  --color-ink-900: #170d22;
-  --color-ink-850: #1c0f28;
-  --color-ink-800: #22122f;
-  --color-ink-700: #2d183b;
-  --color-ink-600: #3d1f4e;
-  --color-fog-50: #f9f6fb;
-  --color-fog-300: #c1bed4;
-  --color-fog-400: #a0a1ba;
+  --color-ink-950: #100920;
+  --color-ink-900: #160c27;
+  --color-ink-850: #1a0e2d;
+  --color-ink-800: #1f1135;
+  --color-ink-700: #291542;
+  --color-ink-600: #381c55;
+  --color-fog-50: #f9f5fb;
+  --color-fog-300: #bfbed5;
+  --color-fog-400: #9fa0bc;
   --color-accent: #fdc545;
   --color-brand: #fdb927;
   --color-brand-strong: #e5a619;
   --color-brand-ink: #1c0f33;
-  --color-thumb: #110a1b;
+  --color-thumb: #100920;
   --color-link: #fdc545;
   --color-highlight: rgb(253 197 69 / 0.06);
   --color-highlight-soft: rgb(253 197 69 / 0.03);
@@ -395,7 +395,7 @@
   --color-highlight: rgb(83 216 234 / 0.06);
   --color-highlight-soft: rgb(83 216 234 / 0.03);
   --title-style: normal;
-  --title-size-adjust: 0.5;
+  --title-size-adjust: 0.43;
   --team-trim-display: block;
   --team-pattern: url("/themes/patterns/MIA.svg");
   --team-mark: url("https://cdn.nba.com/logos/nba/1610612748/primary/D/logo.svg");

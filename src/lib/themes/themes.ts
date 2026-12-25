@@ -202,8 +202,8 @@ export const THEMES: Readonly<Record<TeamId, TeamTheme>> = {
   LAL: {
     teamId: "LAL",
     story: "Gold and “Forum blue” (which was purple), with the arcade around the Forum, the Lakers' home from 1967 to 1999, and stars like those on the last Minneapolis uniforms.",
-    base: "#110a1b",
-    tint: "#8a45a8",
+    base: "#100920",
+    tint: "#7e3fb4",
     accent: "#fdc545",
     brand: "#fdb927",
     brandStrong: "#e5a619",
@@ -239,13 +239,14 @@ export const THEMES: Readonly<Record<TeamId, TeamTheme>> = {
     brandInk: "#14040d",
     highlight: 0.06,
     highlightSoft: 0.03,
-    title: { italic: false, sizeAdjust: 0.5 },
+    title: { italic: false, sizeAdjust: 0.43 },
   },
   // The "Irish Rainbow", mainly shades of green, 1977 to 1993: https://news.sportslogos.net/2015/06/06/fear-the-deer-milwaukee-bucks-unveil-new-uniforms/basketball/
+  // The side panel as drawn, bars grading to a white middle one: https://www.brewhoop.com/2024/8/27/24221805/milwaukee-bucks-jersey-rankings-team-history
   // Cream City cream is one of the team's colors: https://en.wikipedia.org/wiki/Milwaukee_Bucks
   MIL: {
     teamId: "MIL",
-    story: "Graded greens in the spirit of the “Irish Rainbow” on Bucks uniforms from 1977 to 1993, with Cream City cream highlights.",
+    story: "Graded green bars like the “Irish Rainbow” down the sides of Bucks uniforms from 1977 to 1993, with a Cream City cream middle.",
     base: "#041008",
     tint: "#3f7a50",
     accent: "#eee1c6",

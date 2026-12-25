@@ -10,6 +10,7 @@ import {
   Josefin_Sans,
   Lilita_One,
   Lobster,
+  Pacifico,
   Playfair_Display,
   Racing_Sans_One,
   Righteous,
@@ -17,7 +18,6 @@ import {
   Russo_One,
   Squada_One,
   Teko,
-  Yellowtail,
 } from "next/font/google";
 import type { TeamId } from "@/lib/types";
 
@@ -37,7 +37,7 @@ const teko = Teko({ weight: "700", subsets: ["latin"], preload: false, display: 
 const lobster = Lobster({ weight: "400", subsets: ["latin"], preload: false, display: "swap" });
 const barlowCondensedItalic = Barlow_Condensed({ weight: "700", style: "italic", subsets: ["latin"], preload: false, display: "swap" });
 const fjallaOne = Fjalla_One({ weight: "400", subsets: ["latin"], preload: false, display: "swap" });
-const yellowtail = Yellowtail({ weight: "400", subsets: ["latin"], preload: false, display: "swap" });
+const pacifico = Pacifico({ weight: "400", subsets: ["latin"], preload: false, display: "swap" });
 const grenze = Grenze({ weight: "700", subsets: ["latin"], preload: false, display: "swap" });
 const playfairDisplay = Playfair_Display({ weight: "700", subsets: ["latin"], preload: false, display: "swap" });
 const germaniaOne = Germania_One({ weight: "400", subsets: ["latin"], preload: false, display: "swap" });
@@ -59,7 +59,7 @@ export const THEME_FONTS: Readonly<Record<TeamId, string>> = {
   LAC: lobster.style.fontFamily,
   LAL: barlowCondensedItalic.style.fontFamily,
   MEM: fjallaOne.style.fontFamily,
-  MIA: yellowtail.style.fontFamily,
+  MIA: pacifico.style.fontFamily,
   MIL: grenze.style.fontFamily,
   MIN: germaniaOne.style.fontFamily,
   NOP: playfairDisplay.style.fontFamily,

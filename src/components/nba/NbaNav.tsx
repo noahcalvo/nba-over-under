@@ -8,13 +8,13 @@ import { isNbaNavActive, nbaNavItems } from "./nav-items";
 function sidebarItemClass(active: boolean): string {
   return `flex items-center gap-3 rounded-lg border-l-2 px-3 py-2.5 text-base transition-colors ${
     active
-      ? "border-accent bg-accent/10 font-semibold text-accent"
+      ? "border-accent bg-highlight font-semibold text-accent"
       : "border-transparent text-fog-300 hover:bg-ink-800 hover:text-fog-50"
   }`;
 }
 
 function tabClass(active: boolean): string {
-  return `flex h-16 flex-col items-center justify-center gap-0.5 text-xs ${
+  return `tab-link relative flex h-16 flex-col items-center justify-center gap-0.5 text-xs ${
     active ? "font-semibold text-accent" : "text-fog-300"
   }`;
 }

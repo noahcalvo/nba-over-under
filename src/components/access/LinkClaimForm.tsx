@@ -103,7 +103,7 @@ export function LinkClaimForm({
               <label
                 key={manager.id}
                 className={`flex items-center gap-3 rounded-lg border px-3 py-2.5 ${
-                  managerId === manager.id ? "border-accent/60 bg-accent/10" : "border-ink-700"
+                  managerId === manager.id ? "border-accent/60 bg-highlight" : "border-ink-700"
                 } ${isOpen ? "cursor-pointer" : "opacity-60"}`}
               >
                 <input

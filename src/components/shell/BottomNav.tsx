@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { isActive, navItems, type NavItem } from "./nav-items";
 
 function itemClass(active: boolean): string {
-  return `flex h-16 flex-col items-center justify-center gap-0.5 text-xs ${
+  return `tab-link relative flex h-16 flex-col items-center justify-center gap-0.5 text-xs ${
     active ? "font-semibold text-accent" : "text-fog-300"
   }`;
 }

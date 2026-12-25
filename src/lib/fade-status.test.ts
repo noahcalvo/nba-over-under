@@ -11,12 +11,12 @@ const scored = (basis: "projected" | "final", targetMissed: boolean, points: num
 
 describe("fadeStatus", () => {
   it("is On track when the target is projected to miss, Off track otherwise", () => {
-    expect(fadeStatus(scored("projected", true, 2))).toEqual({ label: "On track", tone: "accent" });
+    expect(fadeStatus(scored("projected", true, 2))).toEqual({ label: "On track", tone: "positive" });
     expect(fadeStatus(scored("projected", false, 0))).toEqual({ label: "Off track", tone: "danger" });
   });
 
   it("shows the earned bonus or no bonus once final", () => {
-    expect(fadeStatus(scored("final", true, 2))).toEqual({ label: "+2 earned", tone: "accent" });
+    expect(fadeStatus(scored("final", true, 2))).toEqual({ label: "+2 earned", tone: "positive" });
     expect(fadeStatus(scored("final", false, 0))).toEqual({ label: "No bonus", tone: "neutral" });
   });
 

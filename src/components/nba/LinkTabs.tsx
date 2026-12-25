@@ -17,7 +17,7 @@ export function LinkTabs({ ariaLabel, options }: { ariaLabel: string; options: L
           rel="nofollow"
           aria-current={option.active ? "true" : undefined}
           className={`rounded-md px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-            option.active ? "bg-accent text-accent-ink" : "text-fog-300 hover:text-fog-50"
+            option.active ? "bg-brand text-brand-ink" : "text-fog-300 hover:text-fog-50"
           }`}
         >
           {option.label}

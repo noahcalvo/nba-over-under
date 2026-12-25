@@ -21,7 +21,7 @@ export function ProgressPanel({ selected, saved, dirty }: { selected: number; sa
   const remaining = total - selected;
   return (
     <section aria-labelledby="progress-heading" className={RAIL_PANEL}>
-      <h2 id="progress-heading" className="flex items-center gap-2 font-display text-xl font-bold text-fog-50">
+      <h2 id="progress-heading" className="flex items-center gap-2 font-title text-xl font-bold text-fog-50">
         <Target aria-hidden className="size-5 text-accent" />
         Your Progress
       </h2>

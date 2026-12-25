@@ -6,7 +6,7 @@ import { FILTER_OPTIONS, SORT_OPTIONS, type TeamFilter, type TeamSort } from "@/
 
 function filterClass(active: boolean): string {
   return `h-10 shrink-0 rounded-lg border px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-    active ? "border-accent bg-accent/10 text-accent" : "border-ink-600 text-fog-50 hover:border-fog-400"
+    active ? "border-accent bg-highlight text-accent" : "border-ink-600 text-fog-50 hover:border-fog-400"
   }`;
 }
 

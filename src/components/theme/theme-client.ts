@@ -1,0 +1,157 @@
+// The browser's side of the favorite team theme. One per document, shared by every ThemeSync (a page has several
+// account slots) and the picker, so everything here is safe to run again.
+import { THEME } from "@/config/theme";
+import { teamFromCookie } from "@/lib/themes/boot";
+import { newerReading, type ThemeReading } from "@/lib/themes/sync";
+import { THEMED_TEAM_IDS } from "@/lib/themes/themed-teams";
+import type { TeamId } from "@/lib/types";
+
+const COOKIE_KEY = `${THEME.cookie}=`;
+const ICON = "data-team-icon";
+
+/** The newest reading this document has seen. */
+let newest: ThemeReading | null = null;
+/** The team being tried on, shown instead of the newest reading's. */
+let preview: { team: TeamId | null } | null = null;
+let watching = false;
+/** Signed out here, and no signed-out reading from a server yet: a reading with a team was made before the sign-out. */
+let signingOut = false;
+/** Marks already asked for, and those that didn't load. */
+const probed = new Set<TeamId>();
+const failed = new Set<TeamId>();
+
+/** Takes a server's reading of the account: remembers it, writes the cookie, and shows it unless previewing. */
+export function acceptReading(reading: ThemeReading): void {
+  if (signingOut) {
+    if (reading.team || reading.seenAt < (newest?.seenAt ?? 0)) return;
+    signingOut = false;
+  }
+  const previous = newest;
+  newest = newerReading(previous, reading);
+  // Only a reading that adds something writes. A hidden page runs its effect again with what this document already
+  // has, and the cookie may have moved on since, from another tab.
+  const news = !previous || reading.seenAt > previous.seenAt || reading.team !== previous.team;
+  if (newest === reading && news) writeCookie(reading.team);
+  // The account turns out to have the team being tried on: nothing left to preview.
+  if (preview && preview.team === newest.team) preview = null;
+  show();
+}
+
+/** Shows a team (or the default look, for null) without saving it or touching the cookie. */
+export function previewTeam(team: TeamId | null): void {
+  preview = { team };
+  show();
+}
+
+export function endPreview(): void {
+  if (!preview) return;
+  preview = null;
+  show();
+}
+
+/**
+ * Drops a preview when the document is left, so one restored from the back-forward cache never shows an unsaved team,
+ * and tells the caller to drop the choice behind it. Returns the unsubscribe.
+ */
+export function watchLeaving(onLeave: () => void): () => void {
+  function leave() {
+    endPreview();
+    onLeave();
+  }
+  window.addEventListener("pagehide", leave);
+  return () => window.removeEventListener("pagehide", leave);
+}
+
+/**
+ * Signed out: the default look, here and in the next document. A navigation started before the sign-out can still land,
+ * with a later reading that names a team, so teams are ignored until a server reads signed out. Dated just after what
+ * was remembered, so that a hidden page's older signed-out reading doesn't count as that.
+ */
+export function forgetTeam(): void {
+  signingOut = true;
+  newest = { team: null, seenAt: (newest?.seenAt ?? 0) + 1 };
+  preview = null;
+  writeCookie(null);
+  show();
+}
+
+function writeCookie(team: TeamId | null) {
+  const secure = location.protocol === "https:" ? "; Secure" : "";
+  const maxAge = team ? THEME.cookieDays * 24 * 60 * 60 : 0;
+  document.cookie = `${COOKIE_KEY}${team ?? ""}; path=/; SameSite=Lax; Max-Age=${maxAge}${secure}`;
+}
+
+function cookieTeam(): TeamId | null {
+  return teamFromCookie(document.cookie, COOKIE_KEY, THEMED_TEAM_IDS);
+}
+
+/**
+ * A document restored from the back-forward cache remembers what was true when it was left, while the cookie has
+ * followed every page since. The cookie wins, dated just after what was remembered so that this document's hidden
+ * pages can't bring the old team back, while any later server reading still counts. Safe to call again.
+ */
+export function watchRestores(): void {
+  if (watching) return;
+  watching = true;
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+    // A document left that long ago has no navigation still landing, and may have been signed in to again.
+    signingOut = false;
+    if (newest) newest = { team: cookieTeam(), seenAt: newest.seenAt + 1 };
+    show();
+  });
+}
+
+/**
+ * Makes `<html>` and the tab icon match. It compares with the document rather than with what it did last, so it also
+ * puts back attributes React dropped by rendering the root again.
+ */
+function show() {
+  // Before any reading, the cookie is what the boot script showed.
+  const wanted = preview ? preview.team : newest ? newest.team : cookieTeam();
+  const team = wanted && THEMED_TEAM_IDS.includes(wanted) ? wanted : null;
+  const root = document.documentElement;
+  if (team) root.setAttribute("data-team", team);
+  else root.removeAttribute("data-team");
+  showMark(team);
+}
+
+/**
+ * The mark's address for the team `<html>` is marked with, from the generated stylesheet's `--team-mark`. Read there so
+ * that the team data stays out of this script, which every shell loads.
+ */
+function markUrl(): string | null {
+  const value = getComputedStyle(document.documentElement).getPropertyValue("--team-mark");
+  return /url\(["']?([^"')]+)/.exec(value)?.[1] ?? null;
+}
+
+function showMark(team: TeamId | null) {
+  const url = team ? markUrl() : null;
+  if (team && url && !probed.has(team)) {
+    probed.add(team);
+    const image = new Image();
+    image.onerror = () => {
+      failed.add(team);
+      show();
+    };
+    image.src = url;
+  }
+
+  const broken = team !== null && failed.has(team);
+  if (broken) document.documentElement.setAttribute("data-mark", "failed");
+  else document.documentElement.removeAttribute("data-mark");
+
+  // Only our own link is added or removed: Next owns the others, which stay the icon with no team.
+  const icon = document.querySelector(`link[${ICON}]`);
+  const href = broken ? null : url;
+  if ((icon?.getAttribute("href") ?? null) === href) return;
+  icon?.remove();
+  if (!href) return;
+  const link = document.createElement("link");
+  link.setAttribute("rel", "icon");
+  link.setAttribute("type", "image/svg+xml");
+  link.setAttribute("sizes", "any");
+  link.setAttribute("href", href);
+  link.setAttribute(ICON, "");
+  document.head.appendChild(link);
+}

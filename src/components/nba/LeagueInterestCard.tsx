@@ -14,7 +14,7 @@ function Row({ row, leagueId, teams }: { row: InterestRow; leagueId: string; tea
   const rooting = teams.find((t) => t.id === row.rootingFor);
   const href = `/l/${leagueId}/teams/${row.teamId}`;
   return (
-    <li className={`flex flex-wrap items-center gap-x-3 gap-y-2 border-l-2 px-3 py-3 sm:px-4 ${row.isViewer ? "border-accent bg-accent/5" : "border-transparent"}`}>
+    <li className={`flex flex-wrap items-center gap-x-3 gap-y-2 border-l-2 px-3 py-3 sm:px-4 ${row.isViewer ? "border-accent bg-highlight-soft" : "border-transparent"}`}>
       <ManagerAvatar manager={row.manager} size="md" />
       <div className="flex min-w-0 flex-1 basis-48 flex-col gap-1">
         <p className="flex flex-wrap items-center gap-2 text-fog-50">

@@ -8,7 +8,7 @@ import type { TeamInfo } from "@/lib/types";
 export function YourStakes({ stakes, teams }: { stakes: YourStake[]; teams: TeamInfo[] }) {
   const nameOf = (id: string) => teams.find((t) => t.id === id)?.name ?? id;
   return (
-    <section aria-label="Your stakes" className="rounded-lg border border-accent/50 border-l-4 bg-accent/5 px-4 py-3">
+    <section aria-label="Your stakes" className="rounded-lg border border-accent/50 border-l-4 bg-highlight-soft px-4 py-3">
       <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-accent">Your stakes</h3>
       <ul className="flex flex-col gap-2 text-sm text-fog-300">
         {stakes.map((stake, i) => (

@@ -4,7 +4,7 @@ import { CHALLENGE } from "@/config/challenge";
 export function BoardTitle({ seasonLabel }: { seasonLabel: string }) {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <h1 className="font-display text-4xl font-bold leading-tight text-fog-50 sm:text-5xl">30/30 Challenge</h1>
+      <h1 className="font-title text-4xl font-bold leading-tight text-fog-50 sm:text-5xl">30/30 Challenge</h1>
       <span className="rounded-full border border-ink-600 bg-ink-850 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-fog-300">
         {seasonLabel} NBA season
       </span>

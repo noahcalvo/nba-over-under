@@ -51,6 +51,21 @@ signup ben Ben
 signup cal Cal
 signup dan Dan
 
+# Favorite team: saved only through our own endpoint.
+call nobody PUT /api/account/favorite-team '{"teamId":"MIN"}'
+check "a signed-out favorite team save is refused" 401 '"sign_in_required"'
+call ana PUT /api/account/favorite-team '{"teamId":"MIN"}'
+check "save a favorite team" 200 '"favoriteTeam":"MIN","seenAt":'
+call ana PUT /api/account/favorite-team '{"teamId":"XXX"}'
+check "an unknown team is refused" 400 '"unknown_team"'
+call ana POST /api/auth/update-user '{"favoriteTeam":"BOS"}'
+check "update-user can't set the favorite team" 400 'favoriteTeam is not allowed to be set'
+# The same, smuggled in with a field update-user does accept.
+call ana POST /api/auth/update-user '{"name":"Ana","favoriteTeam":"BOS"}'
+check "nor alongside another field" 400 'favoriteTeam is not allowed to be set'
+call ana GET /api/auth/get-session
+check "the favorite team is unchanged" 200 '"favoriteTeam":"MIN"'
+
 call nobody POST /api/leagues '{"leagueName":"Signed Out","displayName":"Nobody"}'
 check "signed-out league creation is refused" 401 '"sign_in_required"'
 
@@ -155,7 +170,8 @@ check "a forged link gets the same message" 200 "This link no longer works"
 grep -qiE '^referrer-policy: no-referrer[[:space:]]*$' <(curl -s -D - -o /dev/null "$BASE$INVITE") &&
   echo "PASS link pages send no Referer" || { echo "FAIL Referrer-Policy header missing"; FAILED=1; }
 
-call ana GET /
+# `/` redirects an account with a seat to its league; `/home` always lists them.
+call ana GET /home
 check "home lists the league" 200 "Smoke Test"
 call ana POST /api/leagues/demo/draft '{"type":"pause"}'
 check "demo league is read-only" 403 '"demo_league"'

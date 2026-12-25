@@ -22,7 +22,7 @@ export function ManagerPicks({
   return (
     <section aria-labelledby="manager-picks-title" className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 id="manager-picks-title" className="font-display text-xl font-semibold">
+        <h3 id="manager-picks-title" className="font-title text-xl font-semibold">
           {isViewer ? "Your picks" : `${managerLabel(manager)}'s picks`}
         </h3>
         <span className="text-sm text-fog-300">

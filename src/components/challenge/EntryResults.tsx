@@ -20,7 +20,7 @@ import { ResultsSummary } from "./ResultsSummary";
 const DASH = "–";
 const HEAD = "px-3 py-3 font-semibold";
 
-const TONES: Record<PickStatus["tone"], "accent" | "danger" | "neutral"> = { good: "accent", bad: "danger", neutral: "neutral" };
+const TONES: Record<PickStatus["tone"], "positive" | "danger" | "neutral"> = { good: "positive", bad: "danger", neutral: "neutral" };
 
 function teamName(row: ResultRow): string {
   return `${row.team.city} ${row.team.name}`;

@@ -29,7 +29,7 @@ function Score({ score }: { score: number | null }) {
 }
 
 const rowClass = (row: LeaderboardRow) =>
-  row.isViewer ? "border-l-2 border-accent bg-accent/10" : "border-l-2 border-transparent";
+  row.isViewer ? "border-l-2 border-accent bg-highlight" : "border-l-2 border-transparent";
 
 /** Before the lock: the entrant names, no ranks or scores. */
 function NameList({ rows }: { rows: LeaderboardRow[] }) {

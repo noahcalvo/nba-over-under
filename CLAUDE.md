@@ -19,6 +19,7 @@ Mockups: `wiremocks/`.
 - `npm test` — Vitest unit tests (`npm run test:watch` to watch); database tests run on in-memory PGlite
 - `npm run lint`, `npm run typecheck`, `npm run build`
 - `npm run db:generate -- --name <change>` after editing `src/db/schema.ts`; commit the new file in `drizzle/`
+- `npm run themes:build` — regenerate `src/app/themes.css` (see Favorite team themes)
 - `npm run db:migrate` — apply migrations to `DATABASE_URL` (Postgres). PGlite migrates itself on open.
 - `TEST_DATABASE_URL=postgres://… npm run test:pg` — row-lock concurrency tests on a real Postgres
 - `AUTH_DEV_LOGIN=1 npm run dev` — local sign-in without Google credentials: `/sign-in` shows a "Development sign-in" form
@@ -287,13 +288,17 @@ Next API.
 
 ## UI conventions
 - Dark theme only. Use tokens (`bg-ink-850`, `text-fog-400`, `text-accent`, `bg-under-deep`, …), not raw hex — team
-  colors from data are the exception.
+  colors from data and theme data (`src/lib/themes/`) are the exceptions.
+- Color roles: `accent` highlighted text, icons, focus and selection; `brand` / `brand-strong` / `brand-ink` filled
+  controls with a label; `highlight` / `highlight-soft` highlighted rows and badges; `link` links. A good result is
+  `Badge tone="positive"`, never `accent`; text on a filled Over button is `over-ink`.
 - Format numbers at the edge with `src/lib/format.ts` (one decimal, U+2212 minus, en-dash records). Compare unrounded.
 - Rosters page: points, totals and pace show two decimals (lines stay one); a pick whose team has not played is
   projected at 0 points (`projectedPoints` in `src/lib/rosters.ts`). The overview keeps "Not available".
 - Over = lime (`over`), Under = purple (`under`); positive = `positive`, negative = `negative`.
 - Logos: `TeamLogo` loads `https://cdn.nba.com/logos/nba/{nbaId}/global/D/logo.svg` and falls back to `TeamBadge`.
-  NBA logos are trademarks — licensing check required before any public launch.
+  NBA logos are trademarks — licensing check required before any public launch. The check must cover team themes too:
+  a team's mark (`primary/D`) stands in for the app's own logo (alone on phones) and as the tab icon.
 - Unfinished pages render `NotBuiltYet`; their nav items show "Soon".
 - Navigation works the same in every shell (league, `/challenge`, `/nba`): from `lg` a sidebar with the section's pages,
   a way into the leagues (the league switcher, or the "Your leagues" list) and the account at the bottom; below `lg` the top bar (`MobileHeader`) is for
@@ -302,6 +307,41 @@ Next API.
 - Responsive: `lg+` sidebar, below `lg` a bottom tab bar; `xl+` two-column panels; tables switch to cards by container
   width (`@container`, `@xl:` / `@2xl:`). Wide content (the draft board) scrolls inside its own container. The page
   must never scroll horizontally — check 375px and 1440px.
+
+## Favorite team themes
+Spec `docs/superpowers/specs/2026-12-25-team-themes-design.md`. A signed-in account's team sets the colors, title face,
+logo mark and pattern band for that viewer only; with none, the default look and no pattern, mark or theme font
+(except `/account`).
+- Themed: `ink-*`, `fog-*`, the roles above and `thumb`. A team's CSS block holds only its own values (`ink-950`, accent,
+  brand colors, highlights, `--theme-tint`, font, pattern, mark); the rest of the ramp, the fog, `thumb` and `link` come
+  from one shared `[data-team]` rule (`color-mix`, shares in `MIXES` / `ALIASES`, `tokens.ts`), which must match each
+  `data-team` element itself (picker tiles inside a themed page). Never themed, because they carry meaning or identity: `over*`,
+  `under*`, `positive`, `negative`, `progress`, `seat-*`.
+- Data: `src/lib/themes/themes.ts` (the one new home for hex), `themed-teams.ts` (client-safe id list),
+  `public/themes/patterns/{TEAM}.svg`, faces in `src/app/theme-fonts.ts`. `src/app/themes.css` is generated: run
+  `npm run themes:build` after changing the data or `css.ts`, and commit it. To add or change a theme edit those; tests
+  enforce contrast (also with the mixes unrounded, as browsers compute them), the control outline (`ink-600`,
+  `THEME.minEdge`) and highlight distance (rules in `rules.ts`, thresholds in `THEME`, `src/config/theme.ts`; a new tinted
+  background of an accent, highlight or meaning color needs listing in `rules.ts`, with the text it sits under, or the scan
+  in `rules.test.ts` fails) and check the patterns and faces. Verify every claim in a `story` against a source.
+- Sync: the account (`users.favorite_team`, migration `0008_favorite_team`) is the truth; the readable cookie
+  `courtline_team` is a display hint an inline head script turns into `<html data-team>` before paint. `ThemeSync` (in
+  `AccountSlot`; `AccountThemeSync` on a page that reads the account without one) applies each server reading, newest
+  `seenAt` wins, because Next's hidden pages replay old ones. After load, DOM and cookie writes go through `theme-client.ts` (the
+  boot script, `boot.ts`, also writes `data-team`). It reads the mark's address from `--team-mark`, so no team data is in
+  the shell bundle.
+  Saved only by `PUT /api/account/favorite-team` `{ teamId | null }` (`unknown_team`); Better Auth clients can't write it.
+- Cost: with no team a page may be at most 10 KB (gzipped HTML, CSS and JS) over the app without themes; a few hundred bytes
+  are spare, so measure before adding to the shared CSS or a shell's script.
+- Under a theme, the current phone tab (`.tab-link[aria-current="page"]`, all three bottom bars) has a 2px accent bar, as
+  its color alone is close to the text's in several themes, and the draft board's current cell (`.draft-current`) has an
+  accent border; both rules are in `css.ts`.
+- Trim (`TeamTrim`) is never behind text; no class on it may set `display`. The draft room hides the top band with
+  `WithoutTopTrim`: its `data-no-top-trim` must be on a direct child of `<main>`.
+- Under a theme, a disabled control filled with `bg-brand` takes a neutral ink/fog look instead of fading (rule in
+  `css.ts`): a filled control needs that class to get it.
+- Title faces apply through `font-title` (page and panel titles only). A capitalized one also takes `title-caps`, which
+  drops the capitals in the connected script faces (LAC, MIA).
 
 ## Workflow
 - Task-driven: plans in `docs/superpowers/plans/`, executed one task at a time by subagents on the lightest model that

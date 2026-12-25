@@ -4,7 +4,7 @@ type Variant = "primary" | "secondary" | "ghost";
 type Size = "sm" | "md" | "lg";
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-accent text-accent-ink hover:bg-accent-strong",
+  primary: "bg-brand text-brand-ink hover:bg-brand-strong",
   secondary: "border border-ink-600 bg-ink-900 text-fog-50 hover:border-fog-400",
   ghost: "text-fog-300 hover:text-fog-50",
 };

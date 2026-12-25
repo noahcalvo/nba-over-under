@@ -24,7 +24,7 @@ export function Switch({
       >
         <span
           aria-hidden
-          className={`size-5 rounded-full bg-fog-50 shadow transition-transform ${checked ? "translate-x-6" : "translate-x-1"}`}
+          className={`size-5 rounded-full shadow transition-transform ${checked ? "translate-x-6 bg-thumb" : "translate-x-1 bg-fog-50"}`}
         />
       </button>
       {label}

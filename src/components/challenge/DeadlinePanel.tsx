@@ -80,9 +80,9 @@ export function DeadlinePanel({
   const showLocked = locked || reachedZero;
   return (
     <section aria-labelledby="deadline-heading" className={RAIL_PANEL}>
-      <h2 id="deadline-heading" className="flex items-center gap-2 font-display text-lg font-bold uppercase tracking-wider text-fog-50">
+      <h2 id="deadline-heading" className="flex items-center gap-2 font-title title-caps text-lg font-bold uppercase tracking-wider text-fog-50">
         <Clock aria-hidden className="size-5 text-accent" />
-        {showLocked ? "Picks locked" : "Picks lock in"}
+        {showLocked ? "Picks Locked" : "Picks Lock In"}
       </h2>
       {deadline === null ? (
         <p className="mt-3 text-sm text-fog-300">

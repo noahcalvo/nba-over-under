@@ -6,12 +6,13 @@ import {
   listUserLeagues,
   loadUserSeats,
   seatHolder,
+  setFavoriteTeam,
   unbindSeatHolder,
   userSeatInLeague,
 } from "@/db/accounts";
 import type { Db } from "@/db/client";
 import { insertLeague } from "@/db/leagues";
-import { challengeEntries, challengeSeasons, leagues, managers, userSeats } from "@/db/schema";
+import { challengeEntries, challengeSeasons, leagues, managers, userSeats, users } from "@/db/schema";
 import { createTestDb, createTestUser } from "@/db/test-db";
 
 let db: Db;
@@ -102,5 +103,24 @@ describe("challenge entries", () => {
     await expect(db.insert(challengeEntries).values(entry("e2", u1))).rejects.toThrow();
     await db.insert(challengeEntries).values([entry("e3", null), entry("e4", null)]);
     expect(await db.select().from(challengeEntries)).toHaveLength(3);
+  });
+});
+
+describe("favorite team", () => {
+  async function favoriteTeam(userId: string) {
+    const [row] = await db.select({ team: users.favoriteTeam }).from(users).where(eq(users.id, userId));
+    return row.team;
+  }
+
+  it("sets, changes and clears an account's team, leaving other accounts alone", async () => {
+    expect(await favoriteTeam(u1)).toBeNull();
+    await setFavoriteTeam(db, u2, "BOS");
+    await setFavoriteTeam(db, u1, "MIN");
+    expect(await favoriteTeam(u1)).toBe("MIN");
+    await setFavoriteTeam(db, u1, "NYK");
+    expect(await favoriteTeam(u1)).toBe("NYK");
+    await setFavoriteTeam(db, u1, null);
+    expect(await favoriteTeam(u1)).toBeNull();
+    expect(await favoriteTeam(u2)).toBe("BOS");
   });
 });

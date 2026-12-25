@@ -1,7 +1,8 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
 import type { Db, Tx } from "./client";
-import { leagues, managers, userSeats } from "./schema";
+import { leagues, managers, userSeats, users } from "./schema";
 import type { SeatedLeague } from "./leagues";
+import type { TeamId } from "@/lib/types";
 
 /** The seat this account holds in a league, or null. Call it inside the transaction that holds the league lock. */
 export async function userSeatInLeague(db: Db | Tx, userId: string, leagueId: string): Promise<string | null> {
@@ -64,4 +65,9 @@ export async function listUserLeagues(db: Db, userId: string): Promise<SeatedLea
     ...league,
     manager: { id: managerId, seat, displayName },
   }));
+}
+
+/** Sets or clears (null) this account's favorite team. The caller checks the id. */
+export async function setFavoriteTeam(db: Db, userId: string, teamId: TeamId | null): Promise<void> {
+  await db.update(users).set({ favoriteTeam: teamId }).where(eq(users.id, userId));
 }

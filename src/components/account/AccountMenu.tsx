@@ -2,8 +2,10 @@
 
 import { ChevronDown, LogIn } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { forgetTeam } from "@/components/theme/theme-client";
 import { buttonClasses } from "@/components/ui/Button";
 import type { Account } from "@/server/account";
 import { authClient } from "./auth-client";
@@ -61,8 +63,8 @@ function AccountAvatar({ account, small = false }: { account: Account; small?: b
 
 /**
  * The account control in the shells: a "Sign in" link when signed out, otherwise the avatar and name with a menu to
- * sign out. Signed in, it asks the session route once on mount: server renders read the session without refreshing
- * it, so this route-handler call is what renews the session and its cookie.
+ * pick a favorite team or sign out. Signed in, it asks the session route once on mount: server renders read the session
+ * without refreshing it, so this route-handler call is what renews the session and its cookie.
  */
 export function AccountMenu({ account, placement }: { account: Account | null; placement: AccountPlacement }) {
   if (!account) return <SignInButton placement={placement} />;
@@ -95,8 +97,10 @@ function SignedInMenu({ account, placement }: { account: Account; placement: Acc
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [signOutFailed, setSignOutFailed] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const signOutButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     void authClient.getSession().catch(() => {});
@@ -120,15 +124,38 @@ function SignedInMenu({ account, placement }: { account: Account; placement: Acc
     };
   }, [open]);
 
+  // Disabling "Sign out" while it ran dropped the focus; give it back unless the user has moved on to something.
+  useEffect(() => {
+    if (signOutFailed && !signingOut && document.activeElement === document.body) signOutButton.current?.focus();
+  }, [signOutFailed, signingOut]);
+
   async function signOut() {
     setSigningOut(true);
+    setSignOutFailed(false);
+    let failed: boolean;
+    let answered = true;
     try {
-      await authClient.signOut();
-    } finally {
-      setOpen(false);
-      setSigningOut(false);
-      router.refresh();
+      // A refused request comes back as `{ error }`; one that never got through rejects.
+      failed = Boolean((await authClient.signOut()).error);
+    } catch {
+      failed = true;
+      answered = false;
     }
+    setSigningOut(false);
+    if (failed) {
+      setSignOutFailed(true);
+      // The menu may have been closed while waiting; the alert is inside it.
+      setOpen(true);
+      // A refresh that can't reach the server makes Next load the whole page again, which offline loses the alert.
+      if (answered) router.refresh();
+      return;
+    }
+    forgetTeam();
+    setOpen(false);
+    // The reload drops every page Next kept hidden, with the account on it. A page with unsaved work can have it
+    // cancelled, so the refresh comes first: this one then still shows signed out.
+    router.refresh();
+    window.location.reload();
   }
 
   const sidebar = placement === "sidebar";
@@ -137,14 +164,31 @@ function SignedInMenu({ account, placement }: { account: Account; placement: Acc
       className={`absolute z-40 rounded-lg border border-ink-600 bg-ink-900 p-2 shadow-xl ${MENU_POSITION[placement]}`}
     >
       <p className="truncate border-b border-ink-700 px-3 pb-2 pt-1 text-sm text-fog-300">{account.email}</p>
+      <Link
+        href="/account#favorite-team"
+        onClick={() => {
+          setOpen(false);
+          // Already at that address (a second click on /account), the router doesn't scroll again.
+          document.getElementById("favorite-team")?.scrollIntoView();
+        }}
+        className="mt-2 block rounded-md px-3 py-2 text-sm font-semibold hover:bg-ink-800"
+      >
+        Favorite team
+      </Link>
       <button
+        ref={signOutButton}
         type="button"
         onClick={signOut}
         disabled={signingOut}
-        className="mt-2 block w-full rounded-md px-3 py-2 text-left text-sm font-semibold hover:bg-ink-800 disabled:opacity-40"
+        className="block w-full rounded-md px-3 py-2 text-left text-sm font-semibold hover:bg-ink-800 disabled:opacity-40"
       >
         Sign out
       </button>
+      {signOutFailed && (
+        <p role="alert" className="px-3 pb-1 pt-2 text-sm text-negative">
+          Couldn&apos;t sign out. Try again.
+        </p>
+      )}
     </div>
   );
   if (placement === "tab") {

@@ -24,7 +24,7 @@ export function Panel({
       {(title || actions) && (
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-700 px-4 py-3 sm:px-5">
           {title && (
-            <h2 className="flex min-w-0 items-center gap-2 font-display text-xl font-semibold text-fog-50">
+            <h2 className="flex min-w-0 items-center gap-2 font-title text-xl font-semibold text-fog-50">
               {icon}
               {title}
             </h2>

@@ -25,7 +25,7 @@ export function saveStatusText({ blocker, dirty, savedAt }: { blocker: string | 
 }
 
 const SAVE_BUTTON =
-  "hidden h-14 w-full items-center justify-center gap-2 rounded-lg bg-accent px-5 font-display text-lg font-bold text-accent-ink transition-colors hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent xl:flex";
+  "hidden h-14 w-full items-center justify-center gap-2 rounded-lg bg-brand px-5 font-display text-lg font-bold text-brand-ink transition-colors hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent xl:flex";
 
 export function LockedLinks({ className = "" }: { className?: string }) {
   return (
@@ -75,7 +75,7 @@ export function SavePanel({
   if (locked) {
     return (
       <section aria-labelledby="save-heading" className={RAIL_PANEL}>
-        <h2 id="save-heading" className="flex items-center gap-2 font-display text-xl font-bold text-fog-50">
+        <h2 id="save-heading" className="flex items-center gap-2 font-title text-xl font-bold text-fog-50">
           <Lock aria-hidden className="size-5 text-fog-400" />
           Picks are locked
         </h2>

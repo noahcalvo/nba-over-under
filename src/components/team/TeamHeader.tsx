@@ -43,7 +43,7 @@ export function TeamHeader({
         <div className="flex min-w-0 items-center gap-4">
           <TeamLogo team={info} size={64} />
           <div className="min-w-0">
-            <h1 className="font-display text-3xl font-bold leading-tight text-fog-50 sm:text-5xl">{fullName}</h1>
+            <h1 className="font-title text-3xl font-bold leading-tight text-fog-50 sm:text-5xl">{fullName}</h1>
             <p className="mt-1 text-lg text-fog-300 sm:text-2xl">
               {league.name} • {league.seasonLabel}
             </p>

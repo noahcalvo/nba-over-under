@@ -15,7 +15,7 @@ export function PageHeader({
   return (
     <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
       <div className="min-w-0">
-        <h1 className="font-display text-3xl font-bold leading-tight text-fog-50 sm:text-5xl">{title}</h1>
+        <h1 className="font-title text-3xl font-bold leading-tight text-fog-50 sm:text-5xl">{title}</h1>
         <p className="mt-1 text-lg text-link sm:text-2xl">{subtitle}</p>
       </div>
       {(tag || actions) && (
@@ -33,7 +33,7 @@ export function PageHeaderSkeleton({ title }: { title?: string }) {
   return (
     <header aria-hidden className="flex flex-col">
       {title ? (
-        <h1 className="font-display text-3xl font-bold leading-tight text-fog-50 sm:text-5xl">{title}</h1>
+        <h1 className="font-title text-3xl font-bold leading-tight text-fog-50 sm:text-5xl">{title}</h1>
       ) : (
         <div className="h-9 w-64 max-w-full animate-pulse rounded-lg bg-ink-800 sm:h-[3.75rem] sm:w-96" />
       )}

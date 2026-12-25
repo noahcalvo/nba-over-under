@@ -76,14 +76,27 @@ Components already use color tokens (`src/app/globals.css`). A theme sets values
 | `fog-50`, `fog-300`, `fog-400` | text | yes, slightly tinted |
 | `accent` | highlighted text, icons, active navigation, focus outlines, selected borders, switches, progress bars, dots | yes |
 | `brand`, `brand-strong` (hover), `brand-ink` (new) | filled controls that carry a label: primary buttons, the selected segment, date and tab | yes |
-| `highlight` (new) | the background of a highlighted row or card, today `bg-accent/10` and `bg-accent/5` | yes |
+| `highlight`, `highlight-soft` (new) | the translucent tint of a highlighted row, card or badge, today `accent` at 10% (15% in one place) and 5% | yes, each theme sets its own strength |
 | `link` | links and page subtitles | yes, equal to `accent` |
-| `over*`, `under*`, `positive`, `negative` | meaning | **never** |
+| `over*`, `under*`, `positive`, `negative` | meaning, including good and bad status badges | **never** |
 | `over-ink` (new) | text on a filled Over button, today borrowed from `accent-ink` | **never** |
 | `progress`, `seat-*` | charts, manager avatars | no |
 
 `brand` and `accent` are separate because true team colors are mostly too dark to read as text (Cavaliers wine is 1.8:1 on
 a panel), but make good buttons. Anything that must be seen without a label uses `accent`.
+
+Two existing uses have to move before anything is themed, or meaning would change color with the team:
+
+- `Badge tone="accent"` does two jobs. Where it means a good result (Correct, Hit, On track, clinched, points earned, good
+  challenge results, Best Pick) it moves to a new `positive` tone. Where it means "you" or "current" (You, Live, Locked,
+  Fades, Unsaved, Your entry, Final) it stays on `accent`.
+- Text on a filled Over button moves from `accent-ink` to `over-ink`.
+
+An "on" switch keeps a thumb that stands out from its track in every theme, including the near-white ones.
+
+**Links.** Seven teams (Nets, Trail Blazers, Bucks, Spurs, Kings, Raptors, Wizards) have a highlight close to white, so
+color alone wouldn't show a link. With any team theme on, links inside text and panels are underlined. Navigation and
+buttons are not. The default look keeps its links as they are.
 
 In the default look the new roles hold today's exact values (`brand` = today's `accent`, and so on), so nothing changes.
 
@@ -108,32 +121,39 @@ team's artwork.
 Each team's font applies to page titles and panel titles only (`h1`, `h2` and equivalents). Numbers, tables, buttons,
 badges and body text keep Barlow and Barlow Condensed, so columns stay aligned. All are open-licensed Google fonts,
 self-hosted through `next/font`, and only the viewer's own team's font is downloaded on ordinary pages. The longest
-real titles ("Portland Trail Blazers", a 40-character league name) must not be cut off or scroll the page sideways at
+real titles ("Portland Trail Blazers", a 32-character league name) must not be cut off or scroll the page sideways at
 375px, so wide faces get a smaller size.
 
 ### Icons
 
 - The ball in the Courtline logo becomes the team's simpler mark, from the logo host already in use
-  (`https://cdn.nba.com/logos/nba/{nbaId}/primary/D/logo.svg`). The word COURTLINE stays. If the mark can't load, the
-  ball stays.
+  (`https://cdn.nba.com/logos/nba/{nbaId}/primary/D/logo.svg`). The word COURTLINE stays
+  wherever it shows today; on phones the top bar already shows the ball alone, so there the mark stands alone. If the mark
+  can't load, the ball stays.
+- For the Celtics, Hornets, Lakers and Knicks the "simpler" mark is the same as the full logo, and the Pistons and Kings
+  marks contain lettering. Stage 4 checks every mark at the 28px phone size and enlarges it slightly where needed.
 - The browser tab icon becomes the same mark where the browser supports it.
 - Interface icons keep their shapes and take the highlight color.
 - The marks are trademarks. The existing rule in `CLAUDE.md` (licensing check before any public launch) covers this use,
-  and the check should mention that a team mark now stands in for the app's own logo.
+  and the check should mention that a team mark now stands in for the app's own logo, alone on phones.
 
 ### Contrast rules (automated, for the default look and all 30 themes)
 
 1. `fog-50`, `fog-300`, `fog-400`, `accent`, `link`, Over, Under, positive and negative text: at least 4.5:1 on
-   `ink-950`, `ink-900`, `ink-850`, `ink-800` and `highlight`.
+   `ink-950`, `ink-900`, `ink-850` and `ink-800`, and on those surfaces with each highlight tint laid over them, for the
+   combinations the app really shows.
 2. `brand-ink` on `brand` and on `brand-strong`: at least 4.5:1.
 3. `accent` and `progress` as shapes: at least 3:1 on the same surfaces.
 4. `accent` must differ clearly from Over, Under and negative: OKLab distance of at least 0.15. (The closest in the first
    pass is Rockets yellow to Over, at 0.16.) The default look is exempt: its accent is the Over lime by design.
 5. Where components layer a translucent color over a surface, the test uses the resulting color.
 
-The first pass passes on plain panels but fails rule 1 on highlighted rows in many themes (Under falls to about 3.8:1, and
-in the Pistons theme to 4.43 on `ink-800`), so palettes must be adjusted there. If the default look itself fails a rule on
-some surface, record the exact exception in the test and tell the user; don't change today's look as part of this work.
+The first pass meets rule 1 on plain panels, but with a 10% tint on `ink-850` Under text fails in all 30 themes (3.8 to
+4.4) and negative text in about a third; in the Pistons theme Under is also 4.43 on `ink-800`. Themes fix this with a
+weaker tint plus a visible border, or a darker panel.
+
+The default look has the same weakness today (Under 3.95, negative 4.34 on a highlighted row). Its exact exceptions are
+recorded in the test. Fixing them would change today's look, so it is left out of this work.
 
 ## The 30 themes
 
@@ -162,7 +182,7 @@ from general knowledge, not from a source found in research: confirm it, or rewo
 | MIN | Garnett-era black alternate | green pines on black | ice blue | Germania One | |
 | NOP | New Orleans ironwork | wrought-iron scrolls | gold | Elsie | French Quarter wording |
 | NYK | Subway | station mosaic (1995 token logo) | orange | Passion One | |
-| OKC | Oklahoma sunset | sunset stripes split by a bolt | sky blue | Big Shoulders Display | |
+| OKC | Oklahoma sunset | sunset stripes split by a bolt | sky blue | Big Shoulders | |
 | ORL | 1989 originals | pinstripes and stars | light blue | Fugaz One | |
 | PHI | 1776 | ring of 13 stars | powder blue | Libre Caslon Text | Caslon and the Declaration |
 | PHX | 1992 sunburst | sun rays | orange | Kanit italic | |
@@ -190,8 +210,9 @@ Each theme has a one-sentence story, shown in the picker.
 
 ## How it behaves
 
-- **Storage.** A nullable `users.favorite_team` (a team id). It is part of the account the server already reads, so no
-  page makes an extra query. Clients can change it only through our own endpoint, never through Better Auth's
+- **Storage.** A nullable `users.favorite_team` (a team id), declared to Better Auth as an additional user field that
+  clients can't write, and returned by `getAccount()`. It arrives with the session read pages already do, so no page makes
+  an extra query. Clients can change it only through our own endpoint, never through Better Auth's
   update-user route.
 - **Endpoint.** `PUT /api/account/favorite-team` with `{ teamId: string | null }`, following the existing account route:
   same-origin check, `signedOutError()` when signed out, `unknown_team` for anything that isn't one of our 30 ids.
@@ -199,6 +220,7 @@ Each theme has a one-sentence story, shown in the picker.
   id and marks the document; CSS does the rest. The cookie is a display hint and authorizes nothing.
 - **Keeping it right.** The account is the truth. When the account arrives on a page and the cookie disagrees, the page
   switches to the account's team and corrects the cookie: a new device shows the default look once, on its first page.
+  Pages that don't read the account (the root not-found page) rely on the cookie alone.
   Signing out, or an expired session, returns to the default look.
 - **Stale pages.** Next keeps left pages mounted but hidden and may restore them with old account data. That must never
   bring back a previous team after a save, or a team after signing out.
@@ -210,7 +232,8 @@ Each theme has a one-sentence story, shown in the picker.
 
 - Someone with no favorite team downloads at most 10 KB more, compressed, on a page load, and no pattern, mark or theme
   font.
-- A themed page adds one pattern (at most 6 KB compressed), one mark and one font.
+- A themed page adds one pattern (at most 6 KB compressed), one mark (the largest, the Celtics', is 39 KB before
+  compression) and one font.
 - Page shells stay prerendered. No page gains a database query.
 
 ## Constraints
@@ -223,9 +246,10 @@ Each theme has a one-sentence story, shown in the picker.
 
 ## Roadmap
 
-Each stage leaves the app working. Nothing is visible to users until stage 3.
+Each stage leaves the app working. All five land together in one pull request, after stage 5, so users first see the
+feature complete.
 
-1. **Theme system.** Color roles split, theme data shape, contrast tests, the trim, logo mark and title font hooks, proven
+1. **Theme system.** Color roles split (including the badge tones and `over-ink`), theme data shape, contrast tests, the trim, logo mark and title font hooks, proven
    with the default look and the Timberwolves.
 2. **Account and first paint.** Column and migration, endpoint, cookie, inline script, sync, sign-out.
 3. **Picker.** The `/account` panel and menu link, with preview, save and cancel.
@@ -233,8 +257,6 @@ Each stage leaves the app working. Nothing is visible to users until stage 3.
    looked at on a real page.
 5. **Checks.** Every page type at 375px and 1440px in several contrasting themes, no flash, cost limits, stale pages,
    and the full test, lint, typecheck and build run. Conventions added to `CLAUDE.md`.
-
-The picker ships only with all 30 themes, so no fan finds their team missing.
 
 ## Left to the builder
 

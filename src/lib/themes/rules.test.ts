@@ -1,32 +1,19 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { cssColor, globalsCssTokens } from "./globals-css";
 import { themeChecks, themeFailures } from "./rules";
 import { THEMES } from "./themes";
-import { FIXED_COLORS, themeTokens } from "./tokens";
-import { THEME_TOKENS, type ThemeToken, type ThemeTokens } from "./types";
-
-const CSS = readFileSync(new URL("../../app/globals.css", import.meta.url), "utf8");
-
-function cssColor(name: string): string {
-  const value = new RegExp(`--color-${name}:\\s*([^;]+);`).exec(CSS)?.[1]?.trim();
-  if (!value) throw new Error(`globals.css has no --color-${name}`);
-  return value;
-}
-
-/** The default look's tokens. Its highlights are `color-mix` of the accent with transparent: the accent at that alpha. */
-function defaultTokens(): ThemeTokens {
-  const [r, g, b] = [1, 3, 5].map((at) => parseInt(cssColor("accent").slice(at, at + 2), 16));
-  const value = (token: ThemeToken) => {
-    const css = cssColor(token);
-    const tint = /^color-mix\(in oklab, var\(--color-accent\) (\d+)%, transparent\)$/.exec(css);
-    return tint ? `rgb(${r} ${g} ${b} / ${Number(tint[1]) / 100})` : css;
-  };
-  return Object.fromEntries(THEME_TOKENS.map((token) => [token, value(token)])) as ThemeTokens;
-}
+import { DEFAULT_TOKENS, FIXED_COLORS, themeTokens } from "./tokens";
+import { THEME_TOKENS } from "./types";
 
 describe("fixed colors", () => {
   it.each(Object.entries(FIXED_COLORS))("%s is the value in globals.css", (name, value) => {
     expect(cssColor(name)).toBe(value);
+  });
+});
+
+describe("default tokens", () => {
+  it("are the values in globals.css", () => {
+    expect(DEFAULT_TOKENS).toEqual(globalsCssTokens());
   });
 });
 
@@ -156,7 +143,7 @@ describe("themeFailures", () => {
   const min = themeTokens(THEMES.MIN);
 
   it("lists exactly the default look's known exceptions", () => {
-    const failures = themeFailures(defaultTokens(), { distinct: false });
+    const failures = themeFailures(DEFAULT_TOKENS, { distinct: false });
     expect(failures.map(({ rule, pair, value }) => `${rule}: ${pair} ${value.toFixed(2)}`)).toEqual([
       "text: under on highlight over ink-900 4.22",
       "text: under on highlight over ink-850 3.95",

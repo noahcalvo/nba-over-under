@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Favorite team themes (generated). Unlayered, so it beats the @theme values below. */
+@import "./themes.css";
 
 @theme {
   --color-ink-950: #060d19;

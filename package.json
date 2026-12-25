@@ -10,6 +10,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
+    "themes:build": "vitest run src/lib/themes/css.test.ts -u",
     "test:pg": "vitest run --testTimeout=60000 src/db/concurrency.pg.test.ts",
     "typecheck": "next typegen && tsc --noEmit",
     "db:generate": "drizzle-kit generate",

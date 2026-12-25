@@ -1,23 +1,31 @@
-/** Color math for themes. Colors are `#rrggbb`. */
+/** Color math for themes. Colors are `#rrggbb`, or `color(srgb r g b)` where they mustn't be rounded to bytes. */
 
 type Rgb = [number, number, number];
 
+/** Red, green and blue, 0–255; fractions only for a `color(srgb …)`. */
 export function channels(color: string): Rgb {
+  const exact = /^color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)\)$/.exec(color);
+  if (exact) return [Number(exact[1]) * 255, Number(exact[2]) * 255, Number(exact[3]) * 255];
   const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(color);
   if (!match) throw new Error(`Expected a #rrggbb color, got "${color}"`);
   return [parseInt(match[1], 16), parseInt(match[2], 16), parseInt(match[3], 16)];
 }
 
-/** `from` moved `share` (0–1) of the way to `to`, channel by channel. */
-export function mix(from: string, to: string, share: number): string {
+/**
+ * `from` moved `share` (0–1) of the way to `to`, channel by channel. `exact` keeps the fractions, as a browser's
+ * `color-mix(in srgb, …)` does.
+ */
+export function mix(from: string, to: string, share: number, exact = false): string {
   const target = channels(to);
-  const bytes = channels(from).map((value, i) => Math.round(value + (target[i] - value) * share));
+  const mixed = channels(from).map((value, i) => value + (target[i] - value) * share);
+  if (exact) return `color(srgb ${mixed.map((value) => value / 255).join(" ")})`;
+  const bytes = mixed.map((value) => Math.round(value));
   return `#${bytes.map((byte) => byte.toString(16).padStart(2, "0")).join("")}`;
 }
 
 /** `top` at `alpha` composited over `below` in sRGB, as a browser paints it. */
-export function over(top: string, alpha: number, below: string): string {
-  return mix(below, top, alpha);
+export function over(top: string, alpha: number, below: string, exact = false): string {
+  return mix(below, top, alpha, exact);
 }
 
 function linear(color: string): Rgb {

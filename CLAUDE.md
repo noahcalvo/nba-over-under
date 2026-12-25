@@ -297,7 +297,8 @@ Next API.
   projected at 0 points (`projectedPoints` in `src/lib/rosters.ts`). The overview keeps "Not available".
 - Over = lime (`over`), Under = purple (`under`); positive = `positive`, negative = `negative`.
 - Logos: `TeamLogo` loads `https://cdn.nba.com/logos/nba/{nbaId}/global/D/logo.svg` and falls back to `TeamBadge`.
-  NBA logos are trademarks — licensing check required before any public launch.
+  NBA logos are trademarks — licensing check required before any public launch. The check must cover team themes too:
+  a team's mark (`primary/D`) stands in for the app's own logo (alone on phones) and as the tab icon.
 - Unfinished pages render `NotBuiltYet`; their nav items show "Soon".
 - Navigation works the same in every shell (league, `/challenge`, `/nba`): from `lg` a sidebar with the section's pages,
   a way into the leagues (the league switcher, or the "Your leagues" list) and the account at the bottom; below `lg` the top bar (`MobileHeader`) is for
@@ -311,18 +312,29 @@ Next API.
 Spec `docs/superpowers/specs/2026-12-25-team-themes-design.md`. A signed-in account's team sets the colors, title face,
 logo mark and pattern band for that viewer only; with none, the default look and no pattern, mark or theme font
 (except `/account`).
-- Themed: `ink-*`, `fog-*`, the roles above and `thumb`. Never themed, because they carry meaning or identity: `over*`,
+- Themed: `ink-*`, `fog-*`, the roles above and `thumb`. A team's CSS block holds only its own values (`ink-950`, accent,
+  brand colors, highlights, `--theme-tint`, font, pattern, mark); the rest of the ramp, the fog, `thumb` and `link` come
+  from one shared `[data-team]` rule (`color-mix`, shares in `MIXES` / `ALIASES`, `tokens.ts`), which must match each
+  `data-team` element itself (picker tiles inside a themed page). Never themed, because they carry meaning or identity: `over*`,
   `under*`, `positive`, `negative`, `progress`, `seat-*`.
 - Data: `src/lib/themes/themes.ts` (the one new home for hex), `themed-teams.ts` (client-safe id list),
   `public/themes/patterns/{TEAM}.svg`, faces in `src/app/theme-fonts.ts`. `src/app/themes.css` is generated: run
   `npm run themes:build` after changing the data or `css.ts`, and commit it. To add or change a theme edit those; tests
-  enforce contrast and highlight distance (rules in `rules.ts`, thresholds in `THEME`, `src/config/theme.ts`; a new
-  translucent layer in a component needs its alpha in `rules.ts`) and check the patterns and faces. Verify every claim in a `story` against a source.
+  enforce contrast (also with the mixes unrounded, as browsers compute them), the control outline (`ink-600`,
+  `THEME.minEdge`) and highlight distance (rules in `rules.ts`, thresholds in `THEME`, `src/config/theme.ts`; a new tinted
+  background of an accent, highlight or meaning color needs listing in `rules.ts`, with the text it sits under, or the scan
+  in `rules.test.ts` fails) and check the patterns and faces. Verify every claim in a `story` against a source.
 - Sync: the account (`users.favorite_team`, migration `0008_favorite_team`) is the truth; the readable cookie
   `courtline_team` is a display hint an inline head script turns into `<html data-team>` before paint. `ThemeSync` (in
   `AccountSlot`; `AccountThemeSync` on a page that reads the account without one) applies each server reading, newest
   `seenAt` wins, because Next's hidden pages replay old ones. After load, DOM and cookie writes go through `theme-client.ts` (the
-  boot script, `boot.ts`, also writes `data-team`).
+  boot script, `boot.ts`, also writes `data-team`). It reads the mark's address from `--team-mark`, so no team data is in
+  the shell bundle.
+- Cost: with no team a page may be at most 10 KB (gzipped HTML, CSS and JS) over the app without themes; a few hundred bytes
+  are spare, so measure before adding to the shared CSS or a shell's script.
+- Under a theme, the current phone tab (`.tab-link[aria-current="page"]`, all three bottom bars) has a 2px accent bar, as
+  its color alone is close to the text's in several themes, and the draft board's current cell (`.draft-current`) has an
+  accent border; both rules are in `css.ts`.
   Saved only by `PUT /api/account/favorite-team` `{ teamId | null }` (`unknown_team`); Better Auth clients can't write it.
 - Trim (`TeamTrim`) is never behind text; no class on it may set `display`. The draft room hides the top band with
   `WithoutTopTrim`: its `data-no-top-trim` must be on a direct child of `<main>`.

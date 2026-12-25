@@ -43,6 +43,11 @@ function fakeBrowser(protocol = "http:") {
   };
   vi.stubGlobal("document", document);
   vi.stubGlobal("location", { protocol });
+  // What the generated stylesheet gives `--team-mark` on an element marked with a team.
+  let markOf = (team: string) => (team === "MIN" ? `url("${MARK}")` : "none");
+  vi.stubGlobal("getComputedStyle", () => ({
+    getPropertyValue: (name: string) => (name === "--team-mark" ? ` ${markOf(attributes.get("data-team") ?? "none")}` : ""),
+  }));
   vi.stubGlobal("window", {
     addEventListener: (name: string, listener: (event: unknown) => void) => void listeners.set(name, listener),
     removeEventListener: (name: string) => void listeners.delete(name),
@@ -60,6 +65,7 @@ function fakeBrowser(protocol = "http:") {
     team: () => attributes.get("data-team") ?? null,
     mark: () => attributes.get("data-mark") ?? null,
     dropAttributes: () => attributes.clear(),
+    styleMarks: (next: (team: string) => string) => void (markOf = next),
     icons: () => links.map((link) => link.attributes.get("href")),
     cookie: () => cookie,
     setCookie: (value: string) => void (cookie = value),
@@ -163,6 +169,15 @@ describe("acceptReading", () => {
     expect(browser.icons()).toEqual([]);
     client.acceptReading({ team: null, seenAt: 2 });
     expect(browser.mark()).toBeNull();
+  });
+});
+
+describe("the mark", () => {
+  // The stylesheet already has each team's mark address; reading it keeps the team data out of the shell's script.
+  it("is the one the stylesheet gives the team", () => {
+    browser.styleMarks(() => 'url("https://cdn.example.test/mark.svg")');
+    client.acceptReading({ team: "MIN", seenAt: 1 });
+    expect(browser.icons()).toEqual(["https://cdn.example.test/mark.svg"]);
   });
 });
 

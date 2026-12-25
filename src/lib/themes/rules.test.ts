@@ -1,8 +1,11 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { THEME } from "@/config/theme";
 import { contrast } from "./color";
 import { cssColor, globalsCssTokens } from "./globals-css";
-import { DISABLED_FILL, themeChecks, themeFailures } from "./rules";
+import { DISABLED_FILL, themeChecks, themeFailures, TRANSLUCENT_LAYERS } from "./rules";
 import { THEMES } from "./themes";
 import { DEFAULT_TOKENS, FIXED_COLORS, themeTokens } from "./tokens";
 import { THEME_TOKENS } from "./types";
@@ -33,7 +36,7 @@ describe("themeTokens", () => {
       "ink-850": "#0d1315",
       "ink-800": "#10191b",
       "ink-700": "#172327",
-      "ink-600": "#203338",
+      "ink-600": "#2c464d",
       "fog-50": "#f6f9f9",
       "fog-300": "#b9c5d1",
       "fog-400": "#99a7b7",
@@ -62,6 +65,11 @@ describe("themes", () => {
 
   it.each(Object.values(THEMES))("$teamId meets every rule", (theme) => {
     expect(themeFailures(themeTokens(theme))).toEqual([]);
+  });
+
+  // Browsers mix and composite the generated `color-mix` without the rounding to a byte above.
+  it.each(Object.values(THEMES))("$teamId meets every rule unrounded too", (theme) => {
+    expect(themeFailures(themeTokens(theme, { exact: true }), { exact: true })).toEqual([]);
   });
 });
 
@@ -101,6 +109,11 @@ function expectedChecks(): string[] {
     ...frames.flatMap(({ surface, own }) =>
       ["fog-50", "fog-300", "fog-400", "positive", "negative", own].map((text) => `text: ${text} on ${surface} over ink-850`),
     ),
+    ...["ink-950", "ink-900", "ink-850"].flatMap((ink) => [
+      `text: over on over 20% over ${ink}`,
+      `text: under-ink on under 30% over ${ink}`,
+    ]),
+    "edge: ink-600 on ink-850",
     "button: brand-ink on brand",
     "button: brand-ink on brand-strong",
     ...["accent", "progress"].flatMap((shape) => surfaces.map((surface) => `shape: ${shape} on ${surface}`)),
@@ -136,7 +149,7 @@ describe("themeChecks", () => {
 
   it("holds each rule to its own threshold", () => {
     const thresholds = new Set(themeChecks(min).map((check) => `${check.rule} ${check.min}`));
-    expect([...thresholds].sort()).toEqual(["button 4.5", "distinct 0.15", "shape 3", "text 4.5"]);
+    expect([...thresholds].sort()).toEqual(["button 4.5", "distinct 0.15", "edge 1.5", "shape 3", "text 4.5"]);
   });
 
   it.each([
@@ -192,7 +205,33 @@ describe("themeFailures", () => {
     ]);
   });
 
+  it("reports an input outline too faint to find", () => {
+    expect(themeFailures({ ...min, "ink-600": min["ink-850"] })).toContainEqual({
+      rule: "edge",
+      pair: "ink-600 on ink-850",
+      value: 1,
+    });
+  });
+
   it("refuses a highlight it cannot composite", () => {
     expect(() => themeFailures({ ...min, highlight: "#ffffff" })).toThrow(/highlight/);
+  });
+});
+
+// A tint under text changes its contrast, so each one a component paints has to be among the checks.
+describe("translucent layers", () => {
+  const LAYER = /\b(?:bg|from|via|to)-((?:accent|highlight(?:-soft)?|over(?:-deep|-ink)?|under(?:-deep|-ink)?|positive|negative)\/(?:\[[\d.]+\]|\d+))/g;
+  const src = fileURLToPath(new URL("../../", import.meta.url));
+
+  it("are all listed in rules.ts", () => {
+    const used = ["components", "app"].flatMap((folder) =>
+      readdirSync(join(src, folder), { recursive: true, encoding: "utf8" })
+        .filter((file) => /\.tsx?$/.test(file) && !file.includes(".test."))
+        .flatMap((file) =>
+          [...readFileSync(join(src, folder, file), "utf8").matchAll(LAYER)].map(([, layer]) => ({ file, layer })),
+        ),
+    );
+    expect(used.length).toBeGreaterThan(0);
+    expect(used.filter(({ layer }) => !TRANSLUCENT_LAYERS.includes(layer))).toEqual([]);
   });
 });

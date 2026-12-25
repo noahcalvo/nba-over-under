@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { channels, mix } from "./color";
 import { themesCss } from "./css";
 import { THEMES } from "./themes";
 import { DEFAULT_TOKENS, themeTokens } from "./tokens";
@@ -28,14 +29,60 @@ describe("themesCss", () => {
 
   it("gives a team its tokens, title settings, pattern and mark", () => {
     const tokens = themeTokens(THEMES.MIN);
+    const own = ["ink-950", "accent", "brand", "brand-strong", "brand-ink", "highlight", "highlight-soft"] as const;
     expect(block('[data-team="MIN"]')).toEqual({
-      ...Object.fromEntries(THEME_TOKENS.map((token) => [`--color-${token}`, tokens[token]])),
+      ...Object.fromEntries(own.map((token) => [`--color-${token}`, tokens[token]])),
+      "--theme-tint": THEMES.MIN.tint,
       "--title-style": "normal",
       "--title-size-adjust": "none",
       "--team-trim-display": "block",
       "--team-pattern": 'url("/themes/patterns/MIN.svg")',
       "--team-mark": 'url("https://cdn.nba.com/logos/nba/1610612750/primary/D/logo.svg")',
     });
+  });
+
+  // Variables worked out on an ancestor don't recompute below it, so this has to match each `data-team` element itself.
+  it("derives the other tokens on every data-team element, before the default look overrides them", () => {
+    expect(block("[data-team]")).toMatchObject({
+      "--color-ink-900": "color-mix(in srgb, var(--theme-tint) 5%, var(--color-ink-950))",
+      "--color-fog-50": "color-mix(in srgb, var(--theme-tint) 5%, #ffffff)",
+      "--color-thumb": "var(--color-ink-950)",
+      "--color-link": "var(--color-accent)",
+    });
+    // Same specificity, so the later rule wins.
+    expect(css.indexOf('\n[data-team="none"] {')).toBeGreaterThan(css.indexOf("\n[data-team] {"));
+  });
+
+  /** What a browser makes of a declaration's value inside a team's element, rounded to a hex. */
+  function resolve(value: string, scope: Record<string, string>): string {
+    const mixed = /^color-mix\(in srgb, (.+) ([\d.]+)%, (.+)\)$/.exec(value);
+    if (mixed) return mix(resolve(mixed[3], scope), resolve(mixed[1], scope), Number(mixed[2]) / 100);
+    const variable = /^var\((--[\w-]+)\)$/.exec(value);
+    if (variable) return resolve(scope[variable[1]], scope);
+    return value;
+  }
+
+  it.each(Object.values(THEMES))("$teamId gets every token from the stylesheet, to within 1 a channel", (theme) => {
+    const scope = { ...block("[data-team]"), ...block(`[data-team="${theme.teamId}"]`) };
+    const tokens = themeTokens(theme);
+    for (const token of THEME_TOKENS) {
+      const got = resolve(scope[`--color-${token}`], scope);
+      if (tokens[token].startsWith("rgb")) expect(got, token).toBe(tokens[token]);
+      else {
+        const [a, b] = [channels(got), channels(tokens[token])];
+        a.forEach((value, i) => expect(Math.abs(value - b[i]), `${token} ${got} ${tokens[token]}`).toBeLessThanOrEqual(1));
+      }
+    }
+  });
+
+  it("marks the current phone tab with a bar as well as a color, under a theme only", () => {
+    expect(css).toContain(
+      'html[data-team] .tab-link[aria-current="page"]::before {\n  content: "";\n  position: absolute;\n  top: 0;\n  right: 0;\n  left: 0;\n  border-top: 2px solid var(--color-accent);\n}',
+    );
+  });
+
+  it("gives the draft board's current cell an accent border, under a theme only", () => {
+    expect(css).toContain("html[data-team] .draft-current {\n  border-color: var(--color-accent);\n}");
   });
 
   it("writes a theme's italic and size adjustment", () => {

@@ -173,7 +173,7 @@ function BoardCell({
     <div
       role="cell"
       data-pick={pickNumber}
-      className={`${base} ${state === "current" ? "rounded-md border-2 border-accent bg-highlight-soft" : ""}`}
+      className={`${base} ${state === "current" ? "draft-current rounded-md border-2 border-accent bg-highlight-soft" : ""}`}
     >
       <span className="w-5 shrink-0 text-xs tabular-nums text-fog-400">{pickNumber}</span>
       <span

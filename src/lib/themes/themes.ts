@@ -462,7 +462,7 @@ export const THEMES: Readonly<Record<TeamId, TeamTheme>> = {
     brand: "#d01533",
     brandStrong: "#b1112b",
     brandInk: "#ffffff",
-    highlight: 0.05,
+    highlight: 0.048,
     highlightSoft: 0.025,
     title: { italic: false, sizeAdjust: null },
   },

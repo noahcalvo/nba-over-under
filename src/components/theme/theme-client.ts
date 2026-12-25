@@ -1,8 +1,6 @@
 // The browser's side of the favorite team theme. One per document, shared by every ThemeSync (a page has several
 // account slots) and the picker, so everything here is safe to run again.
 import { THEME } from "@/config/theme";
-import { TEAM_INFO } from "@/data/teams";
-import { teamMarkUrl } from "@/lib/nba-logo";
 import { teamFromCookie } from "@/lib/themes/boot";
 import { newerReading, type ThemeReading } from "@/lib/themes/sync";
 import { THEMED_TEAM_IDS } from "@/lib/themes/themed-teams";
@@ -118,20 +116,28 @@ function show() {
   showMark(team);
 }
 
+/**
+ * The mark's address for the team `<html>` is marked with, from the generated stylesheet's `--team-mark`. Read there so
+ * that the team data stays out of this script, which every shell loads.
+ */
+function markUrl(): string | null {
+  const value = getComputedStyle(document.documentElement).getPropertyValue("--team-mark");
+  return /url\(["']?([^"')]+)/.exec(value)?.[1] ?? null;
+}
+
 function showMark(team: TeamId | null) {
-  const info = TEAM_INFO.find((entry) => entry.id === team);
-  const url = info ? teamMarkUrl(info.nbaId) : null;
-  if (info && url && !probed.has(info.id)) {
-    probed.add(info.id);
+  const url = team ? markUrl() : null;
+  if (team && url && !probed.has(team)) {
+    probed.add(team);
     const image = new Image();
     image.onerror = () => {
-      failed.add(info.id);
+      failed.add(team);
       show();
     };
     image.src = url;
   }
 
-  const broken = info !== undefined && failed.has(info.id);
+  const broken = team !== null && failed.has(team);
   if (broken) document.documentElement.setAttribute("data-mark", "failed");
   else document.documentElement.removeAttribute("data-mark");
 

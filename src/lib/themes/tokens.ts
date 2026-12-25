@@ -10,7 +10,27 @@ export const FIXED_COLORS = {
   progress: "#2f8fff",
   "over-deep": "#17320c",
   "under-deep": "#2b1a5c",
+  "under-ink": "#e2d8ff",
 } as const;
+
+/**
+ * The colors worked out from a theme's `base` and `tint`: `share` of the way from `from` to the tint, mixed in sRGB.
+ * `themeTokens` (which the contrast tests read) and the generated stylesheet both come from here.
+ */
+export const MIXES = {
+  "ink-900": { from: "base", share: 0.05 },
+  "ink-850": { from: "base", share: 0.09 },
+  "ink-800": { from: "base", share: 0.14 },
+  "ink-700": { from: "base", share: 0.23 },
+  // The outline of inputs, selects and secondary buttons: at least `THEME.minEdge` on a panel.
+  "ink-600": { from: "base", share: 0.52 },
+  "fog-50": { from: "#ffffff", share: 0.05 },
+  "fog-300": { from: "#c8cfda", share: 0.12 },
+  "fog-400": { from: "#a3adbd", share: 0.12 },
+} as const;
+
+/** Tokens that are another token; `ink-950` is the theme's `base` itself. */
+export const ALIASES = { thumb: "ink-950", link: "accent" } as const;
 
 /** An alpha tint of a color, as the highlight tokens are written. */
 function tint(color: string, alpha: number): string {
@@ -39,25 +59,23 @@ export const DEFAULT_TOKENS: ThemeTokens = {
   "highlight-soft": tint("#86f53c", 0.05),
 };
 
-export function themeTokens(theme: TeamTheme): ThemeTokens {
-  const ink = (share: number) => mix(theme.base, theme.tint, share);
-  return {
-    "ink-950": ink(0),
-    "ink-900": ink(0.05),
-    "ink-850": ink(0.09),
-    "ink-800": ink(0.14),
-    "ink-700": ink(0.23),
-    "ink-600": ink(0.36),
-    "fog-50": mix("#ffffff", theme.tint, 0.05),
-    "fog-300": mix("#c8cfda", theme.tint, 0.12),
-    "fog-400": mix("#a3adbd", theme.tint, 0.12),
+/** Every token of a theme; `exact` leaves the mixed ones unrounded, as a browser computes them. */
+export function themeTokens(theme: TeamTheme, { exact = false }: { exact?: boolean } = {}): ThemeTokens {
+  const mixed = Object.fromEntries(
+    Object.entries(MIXES).map(([token, { from, share }]) => [
+      token,
+      mix(from === "base" ? theme.base : from, theme.tint, share, exact),
+    ]),
+  ) as Record<keyof typeof MIXES, string>;
+  const set = {
+    "ink-950": theme.base,
+    ...mixed,
     accent: theme.accent,
     brand: theme.brand,
     "brand-strong": theme.brandStrong,
     "brand-ink": theme.brandInk,
-    thumb: ink(0),
-    link: theme.accent,
     highlight: tint(theme.accent, theme.highlight),
     "highlight-soft": tint(theme.accent, theme.highlightSoft),
   };
+  return { ...set, thumb: set[ALIASES.thumb], link: set[ALIASES.link] };
 }

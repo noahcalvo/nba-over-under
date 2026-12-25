@@ -4,7 +4,7 @@ import { FIXED_COLORS } from "./tokens";
 import type { ThemeTokens } from "./types";
 
 export interface RuleFailure {
-  rule: "text" | "button" | "shape" | "distinct";
+  rule: "text" | "button" | "shape" | "edge" | "distinct";
   pair: string;
   /** The contrast ratio, or for `distinct` the OKLab distance; unrounded. */
   value: number;
@@ -32,6 +32,12 @@ const ACCENT_PILL_ALPHA = 0.15;
 /** `bg-positive/…`, `bg-negative/…`: `ui/Badge` (10), `nba/FormChips` and `nba/RecentGames` (15). */
 const MEANING_TINT_ALPHAS = [0.1, 0.15];
 
+/** `hover:bg-over/20` and `hover:bg-under/30`, under the button's own label: `draft/SideButton`. */
+const HOVERS = [
+  { fill: "over", alpha: 0.2, text: "over" },
+  { fill: "under", alpha: 0.3, text: "under-ink" },
+] as const;
+
 /** The Over and Under frames inside a panel, each with the text color of its own side. */
 const FRAMES = [
   // `bg-over/[0.06]` and `bg-under/[0.08]`: `rosters/RosterGroup`.
@@ -42,6 +48,21 @@ const FRAMES = [
   { fill: "under-deep", alpha: 0.4, side: "under" },
 ] as const;
 
+/** `alpha` as a Tailwind class writes it after the slash. */
+const percent = (alpha: number) => String(Math.round(alpha * 100));
+
+/**
+ * Every tinted background with an alpha that a component may paint, as `color/alpha`. A test scans the components for
+ * others: add one here together with the text it sits under.
+ */
+export const TRANSLUCENT_LAYERS: readonly string[] = [
+  `accent/${percent(ACCENT_PILL_ALPHA)}`,
+  ...["positive", "negative"].flatMap((color) => MEANING_TINT_ALPHAS.map((alpha) => `${color}/${percent(alpha)}`)),
+  ...HOVERS.map(({ fill, alpha }) => `${fill}/${percent(alpha)}`),
+  // The two faintest are written as fractions in brackets.
+  ...FRAMES.map(({ fill, alpha }) => `${fill}/${alpha < 0.1 ? `[${alpha.toFixed(2)}]` : percent(alpha)}`),
+];
+
 /** A highlight token (`rgb(r g b / a)`) as the color and alpha to composite. */
 function parseTint(tokens: ThemeTokens, token: "highlight" | "highlight-soft"): { color: string; alpha: number } {
   const match = /^rgb\((\d+) (\d+) (\d+) \/ (\d*\.?\d+)\)$/.exec(tokens[token]);
@@ -51,13 +72,19 @@ function parseTint(tokens: ThemeTokens, token: "highlight" | "highlight-soft"): 
 }
 
 /** Every readability rule applied to the tokens, pair by pair. */
-export function themeChecks(tokens: ThemeTokens, { distinct = true }: { distinct?: boolean } = {}): RuleCheck[] {
+export interface RuleOptions {
+  distinct?: boolean;
+  /** Composite without rounding, for tokens from `themeTokens(theme, { exact: true })`. */
+  exact?: boolean;
+}
+
+export function themeChecks(tokens: ThemeTokens, { distinct = true, exact = false }: RuleOptions = {}): RuleCheck[] {
   const solid = (name: "ink-950" | "ink-900" | "ink-850" | "ink-800"): Surface => ({ name, color: tokens[name] });
   const solids = [solid("ink-950"), solid("ink-900"), solid("ink-850"), solid("ink-800")];
   const panels = solids.slice(0, 3);
   const layer = (label: string, top: string, alpha: number, below: Surface): Surface => ({
     name: `${label} over ${below.name}`,
-    color: over(top, alpha, below.color),
+    color: over(top, alpha, below.color, exact),
   });
   const tint = (token: "highlight" | "highlight-soft", below: Surface): Surface => {
     const { color, alpha } = parseTint(tokens, token);
@@ -114,6 +141,13 @@ export function themeChecks(tokens: ThemeTokens, { distinct = true }: { distinct
     }
   }
 
+  for (const { fill, alpha, text } of HOVERS) {
+    const hovered = panels.map((below) => layer(`${fill} ${percent(alpha)}%`, FIXED_COLORS[fill], alpha, below));
+    checkOn("text", text, FIXED_COLORS[text], hovered);
+  }
+
+  check("edge", "ink-600 on ink-850", contrast(tokens["ink-600"], tokens["ink-850"]), THEME.minEdge);
+
   for (const fill of ["brand", "brand-strong"] as const) {
     check("button", `brand-ink on ${fill}`, contrast(tokens["brand-ink"], tokens[fill]), THEME.minText);
   }
@@ -130,7 +164,7 @@ export function themeChecks(tokens: ThemeTokens, { distinct = true }: { distinct
 }
 
 /** Every readability rule the tokens break, in a stable order; empty when the theme is usable. */
-export function themeFailures(tokens: ThemeTokens, options?: { distinct?: boolean }): RuleFailure[] {
+export function themeFailures(tokens: ThemeTokens, options?: RuleOptions): RuleFailure[] {
   return themeChecks(tokens, options)
     .filter(({ value, min }) => value < min)
     .map(({ rule, pair, value }) => ({ rule, pair, value }));

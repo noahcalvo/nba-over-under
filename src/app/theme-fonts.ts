@@ -1,6 +1,7 @@
 import {
   Archivo_Narrow,
   Barlow_Condensed,
+  Bangers,
   Bevan,
   Big_Shoulders,
   Cinzel,
@@ -12,18 +13,22 @@ import {
   Grenze,
   Josefin_Sans,
   Kanit,
+  Khand,
   Libre_Caslon_Text,
   Lilita_One,
   Lobster,
   Passion_One,
   Pacifico,
   Playfair_Display,
+  Poller_One,
   Racing_Sans_One,
   Righteous,
   Rokkitt,
   Russo_One,
+  Saira_Condensed,
   Squada_One,
   Teko,
+  Wellfleet,
 } from "next/font/google";
 import type { TeamId } from "@/lib/types";
 
@@ -53,6 +58,11 @@ const fugazOne = Fugaz_One({ weight: "400", subsets: ["latin"], preload: false, 
 const libreCaslonText = Libre_Caslon_Text({ weight: "700", subsets: ["latin"], preload: false, display: "swap" });
 const kanit = Kanit({ weight: "700", style: "italic", subsets: ["latin"], preload: false, display: "swap" });
 const fredoka = Fredoka({ weight: "700", subsets: ["latin"], preload: false, display: "swap" });
+const khand = Khand({ weight: "700", subsets: ["latin"], preload: false, display: "swap" });
+const wellfleet = Wellfleet({ weight: "400", subsets: ["latin"], preload: false, display: "swap" });
+const bangers = Bangers({ weight: "400", subsets: ["latin"], preload: false, display: "swap" });
+const pollerOne = Poller_One({ weight: "400", subsets: ["latin"], preload: false, display: "swap" });
+const sairaCondensed = Saira_Condensed({ weight: "700", subsets: ["latin"], preload: false, display: "swap" });
 
 /** Each themed team's `font-family` value for `--font-title`. */
 export const THEME_FONTS: Readonly<Record<TeamId, string>> = {
@@ -81,4 +91,9 @@ export const THEME_FONTS: Readonly<Record<TeamId, string>> = {
   PHI: libreCaslonText.style.fontFamily,
   PHX: kanit.style.fontFamily,
   POR: fredoka.style.fontFamily,
+  SAC: khand.style.fontFamily,
+  SAS: wellfleet.style.fontFamily,
+  TOR: bangers.style.fontFamily,
+  UTA: pollerOne.style.fontFamily,
+  WAS: sairaCondensed.style.fontFamily,
 };

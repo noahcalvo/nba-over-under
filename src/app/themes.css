@@ -626,6 +626,131 @@
   --team-mark: url("https://cdn.nba.com/logos/nba/1610612757/primary/D/logo.svg");
 }
 
+[data-team="SAC"] {
+  --color-ink-950: #0e0a14;
+  --color-ink-900: #130e1b;
+  --color-ink-850: #181121;
+  --color-ink-800: #1d1529;
+  --color-ink-700: #271c36;
+  --color-ink-600: #352749;
+  --color-fog-50: #f8f7fb;
+  --color-fog-300: #bfc1d4;
+  --color-fog-400: #9ea3ba;
+  --color-accent: #cfd6de;
+  --color-brand: #cfd6de;
+  --color-brand-strong: #b7bfca;
+  --color-brand-ink: #150c24;
+  --color-thumb: #0e0a14;
+  --color-link: #cfd6de;
+  --color-highlight: rgb(207 214 222 / 0.06);
+  --color-highlight-soft: rgb(207 214 222 / 0.03);
+  --title-style: normal;
+  --title-size-adjust: none;
+  --team-trim-display: block;
+  --team-pattern: url("/themes/patterns/SAC.svg");
+  --team-mark: url("https://cdn.nba.com/logos/nba/1610612758/primary/D/logo.svg");
+}
+
+[data-team="SAS"] {
+  --color-ink-950: #090a0b;
+  --color-ink-900: #0f1112;
+  --color-ink-850: #141617;
+  --color-ink-800: #1a1c1e;
+  --color-ink-700: #24282b;
+  --color-ink-600: #33393c;
+  --color-fog-50: #f9f9fa;
+  --color-fog-300: #bfc7d2;
+  --color-fog-400: #9fa9b8;
+  --color-accent: #d3dde3;
+  --color-brand: #c4ced4;
+  --color-brand-strong: #abb7bf;
+  --color-brand-ink: #0a0c0e;
+  --color-thumb: #090a0b;
+  --color-link: #d3dde3;
+  --color-highlight: rgb(211 221 227 / 0.06);
+  --color-highlight-soft: rgb(211 221 227 / 0.03);
+  --title-style: normal;
+  --title-size-adjust: 0.48;
+  --team-trim-display: block;
+  --team-pattern: url("/themes/patterns/SAS.svg");
+  --team-mark: url("https://cdn.nba.com/logos/nba/1610612759/primary/D/logo.svg");
+}
+
+[data-team="TOR"] {
+  --color-ink-950: #110a1e;
+  --color-ink-900: #160e25;
+  --color-ink-850: #1a102a;
+  --color-ink-800: #1f1431;
+  --color-ink-700: #281a3e;
+  --color-ink-600: #352350;
+  --color-fog-50: #f8f6fb;
+  --color-fog-300: #bec0d4;
+  --color-fog-400: #9da2ba;
+  --color-accent: #d0d5e0;
+  --color-brand: #ce1141;
+  --color-brand-strong: #b20e38;
+  --color-brand-ink: #ffffff;
+  --color-thumb: #110a1e;
+  --color-link: #d0d5e0;
+  --color-highlight: rgb(208 213 224 / 0.06);
+  --color-highlight-soft: rgb(208 213 224 / 0.03);
+  --title-style: normal;
+  --title-size-adjust: none;
+  --team-trim-display: block;
+  --team-pattern: url("/themes/patterns/TOR.svg");
+  --team-mark: url("https://cdn.nba.com/logos/nba/1610612761/primary/D/logo.svg");
+}
+
+[data-team="UTA"] {
+  --color-ink-950: #0e0a1e;
+  --color-ink-900: #130e25;
+  --color-ink-850: #16112b;
+  --color-ink-800: #1b1532;
+  --color-ink-700: #231b40;
+  --color-ink-600: #2f2553;
+  --color-fog-50: #f8f7fb;
+  --color-fog-300: #bdc0d5;
+  --color-fog-400: #9ca2bb;
+  --color-accent: #7fd0ff;
+  --color-brand: #7fd0ff;
+  --color-brand-strong: #69bdf0;
+  --color-brand-ink: #0a1420;
+  --color-thumb: #0e0a1e;
+  --color-link: #7fd0ff;
+  --color-highlight: rgb(127 208 255 / 0.05);
+  --color-highlight-soft: rgb(127 208 255 / 0.025);
+  --title-style: normal;
+  --title-size-adjust: 0.42;
+  --team-trim-display: block;
+  --team-pattern: url("/themes/patterns/UTA.svg");
+  --team-mark: url("https://cdn.nba.com/logos/nba/1610612762/primary/D/logo.svg");
+}
+
+[data-team="WAS"] {
+  --color-ink-950: #061028;
+  --color-ink-900: #09142f;
+  --color-ink-850: #0c1834;
+  --color-ink-800: #101c3b;
+  --color-ink-700: #162447;
+  --color-ink-600: #1e3059;
+  --color-fog-50: #f6f7fb;
+  --color-fog-300: #b9c3d5;
+  --color-fog-400: #98a5bb;
+  --color-accent: #c6d5f5;
+  --color-brand: #d01533;
+  --color-brand-strong: #b1112b;
+  --color-brand-ink: #ffffff;
+  --color-thumb: #061028;
+  --color-link: #c6d5f5;
+  --color-highlight: rgb(198 213 245 / 0.05);
+  --color-highlight-soft: rgb(198 213 245 / 0.025);
+  --title-style: normal;
+  --title-size-adjust: none;
+  --team-trim-display: block;
+  --team-pattern: url("/themes/patterns/WAS.svg");
+  --team-mark: url("https://cdn.nba.com/logos/nba/1610612764/primary/D/logo.svg");
+}
+
 [data-team="none"] {
   --color-ink-950: #060d19;
   --color-ink-900: #0a1424;

@@ -375,4 +375,88 @@ export const THEMES: Readonly<Record<TeamId, TeamTheme>> = {
     highlightSoft: 0.03,
     title: { italic: false, sizeAdjust: null },
   },
+  // Half black, half purple alternates from 1994–95, with purple and white checkered flag side panels, kept until 1997:
+  // https://en.wikipedia.org/wiki/1994%E2%80%9395_Sacramento_Kings_season
+  // The same years: https://www.sportslogos.net/logos/view/cxn2wgcl8onwair6oo25ezrmy/Sacramento_Kings/1995/Alternate_Uniform
+  // Buttons are silver, not purple: a purple button would read as an Under control.
+  SAC: {
+    teamId: "SAC",
+    story: "The checkered-flag side panels of the half-black, half-purple alternate uniforms the Kings wore from 1994 to 1997.",
+    base: "#0e0a14",
+    tint: "#7a5aa8",
+    accent: "#cfd6de",
+    brand: "#cfd6de",
+    brandStrong: "#b7bfca",
+    brandInk: "#150c24",
+    highlight: 0.06,
+    highlightSoft: 0.03,
+    title: { italic: false, sizeAdjust: null },
+  },
+  // Fiesta colors on the warm-ups from 1989–90 to 1996–97, not on a game jersey until 2020–21:
+  // https://www.nba.com/spurs/spurs-unveil-fiesta-themed-nike-city-edition-uniforms-ahead-2020-21-season
+  // https://www.theringer.com/2020/12/04/nba/san-antonio-spurs-fiesta-jerseys
+  // The warm-up jackets' paintbrush stroke: https://www.ksat.com/news/local/2025/11/04/san-antonio-spurs-unveil-city-edition-uniforms-new-court-with-fiesta-themed-colors
+  SAS: {
+    teamId: "SAS",
+    story: "Silver and black, with paintbrush streaks in the turquoise, pink and orange Fiesta colors of the warm-ups the Spurs wore from 1989 to 1997.",
+    base: "#090a0b",
+    tint: "#7f8c94",
+    accent: "#d3dde3",
+    brand: "#c4ced4",
+    brandStrong: "#abb7bf",
+    brandInk: "#0a0c0e",
+    highlight: 0.06,
+    highlightSoft: 0.03,
+    title: { italic: false, sizeAdjust: 0.48 },
+  },
+  // Claw-cut pinstripes on the purple uniform of 1995: https://99percentinvisible.org/episode/the-barney-design/
+  // "Naismith silver" among the first colors, for James Naismith: https://globalnews.ca/news/5325010/toronto-raptors-throwback-jersey-name
+  // The three red slashes are this theme's own.
+  TOR: {
+    teamId: "TOR",
+    story: "Claw-cut pinstripes like those on the purple uniforms the Raptors started out in, in 1995, torn across by three red slashes of our own.",
+    base: "#110a1e",
+    tint: "#7550a8",
+    accent: "#d0d5e0",
+    brand: "#ce1141",
+    brandStrong: "#b20e38",
+    brandInk: "#ffffff",
+    highlight: 0.06,
+    highlightSoft: 0.03,
+    title: { italic: false, sizeAdjust: null },
+  },
+  // A white-to-purple gradient mountain range with teal and copper trim, worn from 1996 to 2004:
+  // https://www.sltrib.com/sports/2019/08/28/jazz-confirm-return/
+  // https://www.nba.com/news/jazz-introduce-updated-color-scheme-with-new-set-of-uniforms
+  // Sky blue highlights are this theme's choice.
+  UTA: {
+    teamId: "UTA",
+    story: "The mountains of the purple uniforms worn from 1996 to 2004: a white range fading into purple, with teal and copper trim.",
+    base: "#0e0a1e",
+    tint: "#6a55b0",
+    accent: "#7fd0ff",
+    brand: "#7fd0ff",
+    brandStrong: "#69bdf0",
+    brandInk: "#0a1420",
+    highlight: 0.05,
+    highlightSoft: 0.025,
+    title: { italic: false, sizeAdjust: 0.42 },
+  },
+  // Two horizontal bars on the front of the jerseys (1973–87) and three stars on each leg (1973–85):
+  // https://news.sportslogos.net/2024/06/21/washington-wizards-unveil-2024-25-statement-edition-uniforms/basketball/
+  // Both on one page, the bars red on the later uniforms that nod to them: https://en.wikipedia.org/wiki/Washington_Wizards
+  // Red, white and blue "stars and stripes": https://www.nba.com/wizards/jersey-timeline
+  WAS: {
+    teamId: "WAS",
+    story: "The Bullets' stars and stripes: two red bars from the front of their jerseys and three stars from each leg of their shorts, first worn in 1973.",
+    base: "#061028",
+    tint: "#4a68b0",
+    accent: "#c6d5f5",
+    brand: "#d01533",
+    brandStrong: "#b1112b",
+    brandInk: "#ffffff",
+    highlight: 0.05,
+    highlightSoft: 0.025,
+    title: { italic: false, sizeAdjust: null },
+  },
 };

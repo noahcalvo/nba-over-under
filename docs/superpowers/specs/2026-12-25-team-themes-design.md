@@ -190,7 +190,7 @@ from general knowledge, not from a source found in research: confirm it, or rewo
 | SAC | 90s checkerboard | purple and black checks | silver | Khand | |
 | SAS | Silver and black, Fiesta | turquoise, pink, orange stripes | silver | Wellfleet | |
 | TOR | 1995 purple | claw-slashed pinstripes | silver | Bangers | |
-| UTA | 1996–2004 mountains | snow-capped purple range | sky blue | Limelight | |
+| UTA | 1996–2004 mountains | snow-capped purple range | sky blue | Poller One | |
 | WAS | The Bullets | stacked red stripes, stars | pale blue | Saira Condensed | |
 
 The Grizzlies' Vancouver-era trim is deliberately not used or imitated: it draws on First Nations art. The same goes for

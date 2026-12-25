@@ -1,17 +1,23 @@
 import {
   Archivo_Narrow,
+  Barlow_Condensed,
   Bevan,
   Cinzel,
   Exo_2,
+  Fjalla_One,
   Germania_One,
+  Grenze,
   Josefin_Sans,
   Lilita_One,
+  Lobster,
+  Playfair_Display,
   Racing_Sans_One,
   Righteous,
   Rokkitt,
   Russo_One,
   Squada_One,
   Teko,
+  Yellowtail,
 } from "next/font/google";
 import type { TeamId } from "@/lib/types";
 
@@ -28,6 +34,12 @@ const racingSansOne = Racing_Sans_One({ weight: "400", subsets: ["latin"], prelo
 const russoOne = Russo_One({ weight: "400", subsets: ["latin"], preload: false, display: "swap" });
 const bevan = Bevan({ weight: "400", subsets: ["latin"], preload: false, display: "swap" });
 const teko = Teko({ weight: "700", subsets: ["latin"], preload: false, display: "swap" });
+const lobster = Lobster({ weight: "400", subsets: ["latin"], preload: false, display: "swap" });
+const barlowCondensedItalic = Barlow_Condensed({ weight: "700", style: "italic", subsets: ["latin"], preload: false, display: "swap" });
+const fjallaOne = Fjalla_One({ weight: "400", subsets: ["latin"], preload: false, display: "swap" });
+const yellowtail = Yellowtail({ weight: "400", subsets: ["latin"], preload: false, display: "swap" });
+const grenze = Grenze({ weight: "700", subsets: ["latin"], preload: false, display: "swap" });
+const playfairDisplay = Playfair_Display({ weight: "700", subsets: ["latin"], preload: false, display: "swap" });
 const germaniaOne = Germania_One({ weight: "400", subsets: ["latin"], preload: false, display: "swap" });
 
 /** Each themed team's `font-family` value for `--font-title`. */
@@ -44,5 +56,11 @@ export const THEME_FONTS: Readonly<Record<TeamId, string>> = {
   GSW: lilitaOne.style.fontFamily,
   HOU: exo2.style.fontFamily,
   IND: racingSansOne.style.fontFamily,
+  LAC: lobster.style.fontFamily,
+  LAL: barlowCondensedItalic.style.fontFamily,
+  MEM: fjallaOne.style.fontFamily,
+  MIA: yellowtail.style.fontFamily,
+  MIL: grenze.style.fontFamily,
   MIN: germaniaOne.style.fontFamily,
+  NOP: playfairDisplay.style.fontFamily,
 };

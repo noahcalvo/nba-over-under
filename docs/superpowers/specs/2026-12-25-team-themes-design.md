@@ -180,7 +180,7 @@ from general knowledge, not from a source found in research: confirm it, or rewo
 | MIA | Vice | neon sunset, palms | blue gale | Yellowtail | |
 | MIL | 1977–93 "Irish Rainbow" | nested green chevrons | cream | Grenze | |
 | MIN | Garnett-era black alternate | green pines on black | ice blue | Germania One | |
-| NOP | New Orleans ironwork | wrought-iron scrolls | gold | Elsie | French Quarter wording |
+| NOP | New Orleans ironwork | wrought-iron scrolls | gold | Playfair Display | French Quarter wording |
 | NYK | Subway | station mosaic (1995 token logo) | orange | Passion One | |
 | OKC | Oklahoma sunset | sunset stripes split by a bolt | sky blue | Big Shoulders | |
 | ORL | 1989 originals | pinstripes and stars | light blue | Fugaz One | |

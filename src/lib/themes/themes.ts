@@ -180,6 +180,82 @@ export const THEMES: Readonly<Record<TeamId, TeamTheme>> = {
     highlightSoft: 0.03,
     title: { italic: false, sizeAdjust: null },
   },
+  // Flags down the side panels of the red 2024–25 Statement uniforms, spelling LAC: https://news.sportslogos.net/2024/02/26/los-angeles-clippers-unveil-new-logos-uniforms-court-for-2024-25-season/basketball/
+  // "Pacific blue" is the team's own color name: https://www.nba.com/news/clippers-unveil-new-unis-2024-25-season
+  // The flags as drawn: https://commons.wikimedia.org/wiki/File:ICS_Lima.svg, ICS_Alfa.svg, ICS_Charlie.svg
+  LAC: {
+    teamId: "LAC",
+    story: "Signal flags that spell L, A, C, as down the sides of the red uniforms introduced for 2024–25, with pacific blue highlights.",
+    base: "#080c26",
+    tint: "#5068b8",
+    accent: "#8cc4f2",
+    brand: "#c8102e",
+    brandStrong: "#ae0e28",
+    brandInk: "#ffffff",
+    highlight: 0.06,
+    highlightSoft: 0.03,
+    title: { italic: false, sizeAdjust: null },
+  },
+  // Purple called "Forum blue" until the early 1980s; four stars on the last Minneapolis uniforms: https://en.wikipedia.org/wiki/Logos_and_uniforms_of_the_Los_Angeles_Lakers
+  // The Forum's flared columns and arcade: https://www.laconservancy.org/learn/historic-places/the-forum/
+  // The Lakers played there from 1967 to 1999: https://en.wikipedia.org/wiki/Kia_Forum
+  LAL: {
+    teamId: "LAL",
+    story: "Gold and “Forum blue” (which was purple), with the arcade around the Forum, the Lakers' home from 1967 to 1999, and stars like those on the last Minneapolis uniforms.",
+    base: "#110a1b",
+    tint: "#8a45a8",
+    accent: "#fdc545",
+    brand: "#fdb927",
+    brandStrong: "#e5a619",
+    brandInk: "#1c0f33",
+    highlight: 0.06,
+    highlightSoft: 0.03,
+    title: { italic: true, sizeAdjust: null },
+  },
+  // Side stripes for the grooves in Stax's vinyl records, City uniforms of 2020–21: https://www.nba.com/news/memphis-pays-homage-to-its-music-history-with-city-edition-uniforms
+  MEM: {
+    teamId: "MEM",
+    story: "Vinyl records for Stax, the Memphis soul label whose record grooves inspired the side stripes on the 2020–21 City uniforms.",
+    base: "#090d22",
+    tint: "#5d76a9",
+    accent: "#a9c5f5",
+    brand: "#7f9bd4",
+    brandStrong: "#6f8cc8",
+    brandInk: "#070b1c",
+    highlight: 0.05,
+    highlightSoft: 0.025,
+    title: { italic: false, sizeAdjust: null },
+  },
+  // Laser fuchsia, blue gale and the Miami Arena script: https://www.nba.com/heat/news/heat-vice-nights-uniform-unveil
+  // The sunset and palms are this theme's own; the team turned down a palm print: https://www.espn.in/nba/story/_/id/25516123/inside-new-miami-heat-vice-jerseys
+  MIA: {
+    teamId: "MIA",
+    story: "Vice: the laser fuchsia and blue gale of the uniforms that borrowed their lettering from the old Miami Arena, under a neon sunset.",
+    base: "#0b0a14",
+    tint: "#7a4a90",
+    accent: "#53d8ea",
+    brand: "#f5359b",
+    brandStrong: "#e02a8a",
+    brandInk: "#14040d",
+    highlight: 0.06,
+    highlightSoft: 0.03,
+    title: { italic: false, sizeAdjust: 0.5 },
+  },
+  // The "Irish Rainbow", mainly shades of green, 1977 to 1993: https://news.sportslogos.net/2015/06/06/fear-the-deer-milwaukee-bucks-unveil-new-uniforms/basketball/
+  // Cream City cream is one of the team's colors: https://en.wikipedia.org/wiki/Milwaukee_Bucks
+  MIL: {
+    teamId: "MIL",
+    story: "Graded greens in the spirit of the “Irish Rainbow” on Bucks uniforms from 1977 to 1993, with Cream City cream highlights.",
+    base: "#041008",
+    tint: "#3f7a50",
+    accent: "#eee1c6",
+    brand: "#eee1c6",
+    brandStrong: "#d9cbad",
+    brandInk: "#06210f",
+    highlight: 0.04,
+    highlightSoft: 0.02,
+    title: { italic: false, sizeAdjust: null },
+  },
   MIN: {
     teamId: "MIN",
     story: "Green pines on black, from the Garnett-era alternate jersey, a look that came back in 2025–26 and shaped the 2026–27 uniforms.",
@@ -191,6 +267,22 @@ export const THEMES: Readonly<Record<TeamId, TeamTheme>> = {
     brandInk: "#ffffff",
     highlight: 0.08,
     highlightSoft: 0.04,
+    title: { italic: false, sizeAdjust: null },
+  },
+  // Iron galleries of the French Quarter: https://en.wikipedia.org/wiki/Gallery_(New_Orleans)
+  // Blue and gold: https://www.nba.com/pelicans/news/benson-family-unveils-new-orleans-pelicans-colors-and-logos
+  // Purple is a Mardi Gras color: https://en.wikipedia.org/wiki/Mardi_Gras_in_New_Orleans
+  NOP: {
+    teamId: "NOP",
+    story: "Scrollwork like the iron balconies of the French Quarter, in Pelicans gold on navy with a touch of Mardi Gras purple.",
+    base: "#060f22",
+    tint: "#4a6090",
+    accent: "#e6c98c",
+    brand: "#c9a765",
+    brandStrong: "#b59455",
+    brandInk: "#0c1326",
+    highlight: 0.06,
+    highlightSoft: 0.03,
     title: { italic: false, sizeAdjust: null },
   },
 };

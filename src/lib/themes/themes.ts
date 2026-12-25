@@ -92,7 +92,7 @@ export const THEMES: Readonly<Record<TeamId, TeamTheme>> = {
   },
   // Don Carter, co-founder; his hat is the one on the "M": https://www.nba.com/mavs/remembering-don-carter-the-original-maverick
   // Hat logo and green until 2001–02: https://en.wikipedia.org/wiki/Dallas_Mavericks
-  // The stitching and yoke are this theme's own western flourish, not a claim about a uniform.
+  // The stitching is this theme's own western flourish, not a claim about a uniform.
   DAL: {
     teamId: "DAL",
     story: "Co-founder Don Carter's cowboy hat, which topped the M in the Mavericks' first logo, with the green of those years and western-shirt stitching.",
@@ -132,7 +132,7 @@ export const THEMES: Readonly<Record<TeamId, TeamTheme>> = {
     brandInk: "#ffffff",
     highlight: 0.05,
     highlightSoft: 0.025,
-    title: { italic: false, sizeAdjust: null },
+    title: { italic: false, sizeAdjust: 0.56 },
   },
   // Golden Gate on the 1966–67 "The City" jersey, eastern span of the Bay Bridge in the logo:
   // https://www.nba.com/warriors/news/1920-jersey-designs-20190917
@@ -150,11 +150,12 @@ export const THEMES: Readonly<Record<TeamId, TeamTheme>> = {
     title: { italic: false, sizeAdjust: null },
   },
   // Red and yellow back for 2026–27: https://www.nba.com/news/rockets-unveil-new-uniforms-2026-27
-  // "Championship Yellow", the 1994 and 1995 titles: https://www.si.com/nba/rockets/onsi/more-details-on-the-design-of-the-rockets-new-uniforms-and-logo
+  // The same, independently ("ketchup and mustard"): https://news.sportslogos.net/2026/10/20/every-new-uniform-logo-court-design-and-jersey-patch-for-the-2026-27-nba-season/basketball/
+  // Red and yellow return, with "Championship Yellow" for the 1994 and 1995 titles: https://www.si.com/nba/rockets/onsi/more-details-on-the-design-of-the-rockets-new-uniforms-and-logo
   // NASA's Johnson Space Center: https://abc13.com/post/houston-rockets-unveil-new-uniforms-updated-logo/19234240/
   HOU: {
     teamId: "HOU",
-    story: "Red and Championship Yellow from the 1994 and 1995 title years, back for 2026–27, with rockets for the home of NASA's Johnson Space Center.",
+    story: "Red and Championship Yellow from the 1994 and 1995 title years, back for 2026–27, with rockets and stars for Houston, Space City.",
     base: "#100708",
     tint: "#b84a50",
     accent: "#ffcc3d",
@@ -185,7 +186,7 @@ export const THEMES: Readonly<Record<TeamId, TeamTheme>> = {
   // The flags as drawn: https://commons.wikimedia.org/wiki/File:ICS_Lima.svg, ICS_Alfa.svg, ICS_Charlie.svg
   LAC: {
     teamId: "LAC",
-    story: "Signal flags that spell L, A, C, as down the sides of the red uniforms introduced for 2024–25, with pacific blue highlights.",
+    story: "Signal flags that spell L, A, C, as down the sides of the red uniforms introduced for 2024–25, which we pair with the team's pacific blue.",
     base: "#080c26",
     tint: "#5068b8",
     accent: "#8cc4f2",
@@ -213,6 +214,7 @@ export const THEMES: Readonly<Record<TeamId, TeamTheme>> = {
     title: { italic: true, sizeAdjust: null },
   },
   // Side stripes for the grooves in Stax's vinyl records, City uniforms of 2020–21: https://www.nba.com/news/memphis-pays-homage-to-its-music-history-with-city-edition-uniforms
+  // Stripes for the grooves on Stax's records, independently: https://andscape.com/features/memphis-grizzlies-to-celebrate-legendary-isaac-hayes-with-special-uniforms/
   MEM: {
     teamId: "MEM",
     story: "Vinyl records for Stax, the Memphis soul label whose record grooves inspired the side stripes on the 2020–21 City uniforms.",
@@ -246,7 +248,7 @@ export const THEMES: Readonly<Record<TeamId, TeamTheme>> = {
   // Cream City cream is one of the team's colors: https://en.wikipedia.org/wiki/Milwaukee_Bucks
   MIL: {
     teamId: "MIL",
-    story: "Graded green bars like the “Irish Rainbow” down the sides of Bucks uniforms from 1977 to 1993, with a Cream City cream middle.",
+    story: "Graded green bars like the “Irish Rainbow” down the sides of Bucks uniforms from 1977 to 1993, with a middle bar we colored Cream City cream.",
     base: "#041008",
     tint: "#3f7a50",
     accent: "#eee1c6",
@@ -287,6 +289,7 @@ export const THEMES: Readonly<Record<TeamId, TeamTheme>> = {
     title: { italic: false, sizeAdjust: null },
   },
   // The "NYK Subway Token" logo, introduced 1995–96: https://www.nba.com/knicks/knicks-logos
+  // The token logo launched in 1995: https://www.espn.com/blog/new-york/knicks/post/_/id/24451/knicks-logo-architect-reflects-20-years-later
   // Mosaic tile signs in New York subway stations: https://en.wikipedia.org/wiki/New_York_City_Subway_tiles
   NYK: {
     teamId: "NYK",
@@ -347,6 +350,7 @@ export const THEMES: Readonly<Record<TeamId, TeamTheme>> = {
     title: { italic: false, sizeAdjust: 0.49 },
   },
   // Sunburst uniforms on purple, debuted 7 November 1992 in Charles Barkley's first game as a Sun: https://www.nba.com/suns/news/they-re-back
+  // Debut in the 7 November 1992 opener, in which Barkley scored 37: https://cronkitenews.azpbs.org/2022/10/25/phoenix-suns-throwback-sunburst-jersey/
   PHX: {
     teamId: "PHX",
     story: "A sunburst on purple, for the uniforms that debuted in 1992 in Charles Barkley's first regular-season game as a Sun.",
@@ -381,7 +385,7 @@ export const THEMES: Readonly<Record<TeamId, TeamTheme>> = {
   // Buttons are silver, not purple: a purple button would read as an Under control.
   SAC: {
     teamId: "SAC",
-    story: "The checkered-flag side panel from the half-black, half-purple alternate uniforms the Kings wore from 1994 to 1997, turned on its side between the two colors.",
+    story: "A nod to the checkered-flag side panels of the half-black, half-purple alternate uniforms the Kings wore from 1994 to 1997.",
     base: "#0b0917",
     tint: "#5c4cb0",
     accent: "#cfd6de",
@@ -410,6 +414,7 @@ export const THEMES: Readonly<Record<TeamId, TeamTheme>> = {
     title: { italic: false, sizeAdjust: 0.48 },
   },
   // Claw-cut pinstripes on the purple uniform of 1995: https://99percentinvisible.org/episode/the-barney-design/
+  // Purple road uniforms with zig-zag pinstripes, 1995: https://en.wikipedia.org/wiki/1995%E2%80%9396_Toronto_Raptors_season
   // "Naismith silver" among the first colors, for James Naismith: https://globalnews.ca/news/5325010/toronto-raptors-throwback-jersey-name
   // The three red slashes are this theme's own.
   TOR: {
@@ -445,6 +450,8 @@ export const THEMES: Readonly<Record<TeamId, TeamTheme>> = {
   // Two horizontal bars on the front of the jerseys (1973–87) and three stars on each leg (1973–85):
   // https://news.sportslogos.net/2024/06/21/washington-wizards-unveil-2024-25-statement-edition-uniforms/basketball/
   // Both on one page, the bars red on the later uniforms that nod to them: https://en.wikipedia.org/wiki/Washington_Wizards
+  // Red bars across the front, pictured on the NBA Store's 1977/78 Wes Unseld reproduction:
+  // https://store.nba.com/washington-bullets/mens-washington-bullets-wes-unseld-mitchell-and-ness-blue-1977/78-hardwood-classics-nba-75th-anniversary-diamond-swingman-jersey/t-35208170+p-0416956949912+z-9-4192570061
   // Red, white and blue "stars and stripes": https://www.nba.com/wizards/jersey-timeline
   WAS: {
     teamId: "WAS",

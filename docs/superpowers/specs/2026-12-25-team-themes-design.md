@@ -187,7 +187,7 @@ from general knowledge, not from a source found in research: confirm it, or rewo
 | PHI | 1776 | ring of 13 stars | powder blue | Libre Caslon Text | Caslon and the Declaration |
 | PHX | 1992 sunburst | sun rays | orange | Kanit italic | |
 | POR | Dr. Jack Ramsay's jackets | red and black plaid | bone | Fredoka | |
-| SAC | 90s checkerboard | purple and black checks | silver | Khand | |
+| SAC | 90s checkerboard | checkered-flag strip between a black half and a purple half | silver | Khand | |
 | SAS | Silver and black, Fiesta | turquoise, pink, orange stripes | silver | Wellfleet | |
 | TOR | 1995 purple | claw-slashed pinstripes | silver | Bangers | |
 | UTA | 1996–2004 mountains | snow-capped purple range | sky blue | Poller One | |

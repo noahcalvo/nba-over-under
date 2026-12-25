@@ -220,7 +220,7 @@
   --color-highlight: rgb(79 210 212 / 0.05);
   --color-highlight-soft: rgb(79 210 212 / 0.025);
   --title-style: normal;
-  --title-size-adjust: none;
+  --title-size-adjust: 0.56;
   --team-trim-display: block;
   --team-pattern: url("/themes/patterns/DET.svg");
   --team-mark: url("https://cdn.nba.com/logos/nba/1610612765/primary/D/logo.svg");

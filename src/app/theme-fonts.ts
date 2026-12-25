@@ -1,11 +1,17 @@
 import {
   Archivo_Narrow,
   Cinzel,
+  Exo_2,
   Germania_One,
   Josefin_Sans,
+  Lilita_One,
+  Racing_Sans_One,
   Righteous,
   Rokkitt,
+  Russo_One,
+  Rye,
   Squada_One,
+  Teko,
 } from "next/font/google";
 import type { TeamId } from "@/lib/types";
 
@@ -16,6 +22,12 @@ const archivoNarrow = Archivo_Narrow({ weight: "700", subsets: ["latin"], preloa
 const josefinSans = Josefin_Sans({ weight: "700", subsets: ["latin"], preload: false, display: "swap" });
 const squadaOne = Squada_One({ weight: "400", subsets: ["latin"], preload: false, display: "swap" });
 const cinzel = Cinzel({ weight: "700", subsets: ["latin"], preload: false, display: "swap" });
+const exo2 = Exo_2({ weight: "700", style: "italic", subsets: ["latin"], preload: false, display: "swap" });
+const lilitaOne = Lilita_One({ weight: "400", subsets: ["latin"], preload: false, display: "swap" });
+const racingSansOne = Racing_Sans_One({ weight: "400", subsets: ["latin"], preload: false, display: "swap" });
+const russoOne = Russo_One({ weight: "400", subsets: ["latin"], preload: false, display: "swap" });
+const rye = Rye({ weight: "400", subsets: ["latin"], preload: false, display: "swap" });
+const teko = Teko({ weight: "700", subsets: ["latin"], preload: false, display: "swap" });
 const germaniaOne = Germania_One({ weight: "400", subsets: ["latin"], preload: false, display: "swap" });
 
 /** Each themed team's `font-family` value for `--font-title`. */
@@ -26,5 +38,11 @@ export const THEME_FONTS: Readonly<Record<TeamId, string>> = {
   CHA: josefinSans.style.fontFamily,
   CHI: squadaOne.style.fontFamily,
   CLE: cinzel.style.fontFamily,
+  DAL: rye.style.fontFamily,
+  DEN: russoOne.style.fontFamily,
+  DET: teko.style.fontFamily,
+  GSW: lilitaOne.style.fontFamily,
+  HOU: exo2.style.fontFamily,
+  IND: racingSansOne.style.fontFamily,
   MIN: germaniaOne.style.fontFamily,
 };

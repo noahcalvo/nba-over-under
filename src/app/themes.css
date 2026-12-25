@@ -151,6 +151,156 @@
   --team-mark: url("https://cdn.nba.com/logos/nba/1610612739/primary/D/logo.svg");
 }
 
+[data-team="DAL"] {
+  --color-ink-950: #05101f;
+  --color-ink-900: #081627;
+  --color-ink-850: #0a1a2e;
+  --color-ink-800: #0d2036;
+  --color-ink-700: #122a45;
+  --color-ink-600: #1a385a;
+  --color-fog-50: #f5f9fc;
+  --color-fog-300: #b8c5d7;
+  --color-fog-400: #97a7be;
+  --color-accent: #74bcff;
+  --color-brand: #0064b1;
+  --color-brand-strong: #00558f;
+  --color-brand-ink: #ffffff;
+  --color-thumb: #05101f;
+  --color-link: #74bcff;
+  --color-highlight: rgb(116 188 255 / 0.05);
+  --color-highlight-soft: rgb(116 188 255 / 0.025);
+  --title-style: normal;
+  --title-size-adjust: none;
+  --team-trim-display: block;
+  --team-pattern: url("/themes/patterns/DAL.svg");
+  --team-mark: url("https://cdn.nba.com/logos/nba/1610612742/primary/D/logo.svg");
+}
+
+[data-team="DEN"] {
+  --color-ink-950: #070f20;
+  --color-ink-900: #0a1428;
+  --color-ink-850: #0d182e;
+  --color-ink-800: #101d35;
+  --color-ink-700: #162643;
+  --color-ink-600: #1f3357;
+  --color-fog-50: #f6f8fb;
+  --color-fog-300: #b9c4d6;
+  --color-fog-400: #98a6bc;
+  --color-accent: #ffcf4d;
+  --color-brand: #ffc627;
+  --color-brand-strong: #e6b123;
+  --color-brand-ink: #14100a;
+  --color-thumb: #070f20;
+  --color-link: #ffcf4d;
+  --color-highlight: rgb(255 207 77 / 0.05);
+  --color-highlight-soft: rgb(255 207 77 / 0.025);
+  --title-style: normal;
+  --title-size-adjust: none;
+  --team-trim-display: block;
+  --team-pattern: url("/themes/patterns/DEN.svg");
+  --team-mark: url("https://cdn.nba.com/logos/nba/1610612743/primary/D/logo.svg");
+}
+
+[data-team="DET"] {
+  --color-ink-950: #030f12;
+  --color-ink-900: #051619;
+  --color-ink-850: #071b1f;
+  --color-ink-800: #092226;
+  --color-ink-700: #0d2e33;
+  --color-ink-600: #133f45;
+  --color-fog-50: #f5fafa;
+  --color-fog-300: #b6c8d3;
+  --color-fog-400: #95aaba;
+  --color-accent: #4fd2d4;
+  --color-brand: #00727c;
+  --color-brand-strong: #005f68;
+  --color-brand-ink: #ffffff;
+  --color-thumb: #030f12;
+  --color-link: #4fd2d4;
+  --color-highlight: rgb(79 210 212 / 0.05);
+  --color-highlight-soft: rgb(79 210 212 / 0.025);
+  --title-style: normal;
+  --title-size-adjust: none;
+  --team-trim-display: block;
+  --team-pattern: url("/themes/patterns/DET.svg");
+  --team-mark: url("https://cdn.nba.com/logos/nba/1610612765/primary/D/logo.svg");
+}
+
+[data-team="GSW"] {
+  --color-ink-950: #050e25;
+  --color-ink-900: #08132e;
+  --color-ink-850: #0b1834;
+  --color-ink-800: #0f1d3d;
+  --color-ink-700: #15274c;
+  --color-ink-600: #1e3563;
+  --color-fog-50: #f6f8fd;
+  --color-fog-300: #b9c5d9;
+  --color-fog-400: #98a7bf;
+  --color-accent: #ffca4f;
+  --color-brand: #fdb927;
+  --color-brand-strong: #e5a619;
+  --color-brand-ink: #0b1430;
+  --color-thumb: #050e25;
+  --color-link: #ffca4f;
+  --color-highlight: rgb(255 202 79 / 0.05);
+  --color-highlight-soft: rgb(255 202 79 / 0.025);
+  --title-style: normal;
+  --title-size-adjust: none;
+  --team-trim-display: block;
+  --team-pattern: url("/themes/patterns/GSW.svg");
+  --team-mark: url("https://cdn.nba.com/logos/nba/1610612744/primary/D/logo.svg");
+}
+
+[data-team="HOU"] {
+  --color-ink-950: #100708;
+  --color-ink-900: #180a0c;
+  --color-ink-850: #1f0d0e;
+  --color-ink-800: #281012;
+  --color-ink-700: #371619;
+  --color-ink-600: #4c1f22;
+  --color-fog-50: #fbf6f6;
+  --color-fog-300: #c6bfc9;
+  --color-fog-400: #a6a1b0;
+  --color-accent: #ffcc3d;
+  --color-brand: #ce0e2d;
+  --color-brand-strong: #b20c27;
+  --color-brand-ink: #ffffff;
+  --color-thumb: #100708;
+  --color-link: #ffcc3d;
+  --color-highlight: rgb(255 204 61 / 0.08);
+  --color-highlight-soft: rgb(255 204 61 / 0.04);
+  --title-style: italic;
+  --title-size-adjust: none;
+  --team-trim-display: block;
+  --team-pattern: url("/themes/patterns/HOU.svg");
+  --team-mark: url("https://cdn.nba.com/logos/nba/1610612745/primary/D/logo.svg");
+}
+
+[data-team="IND"] {
+  --color-ink-950: #050f24;
+  --color-ink-900: #08132b;
+  --color-ink-850: #0a1731;
+  --color-ink-800: #0d1b38;
+  --color-ink-700: #122344;
+  --color-ink-600: #1a2f56;
+  --color-fog-50: #f5f7fb;
+  --color-fog-300: #b8c3d5;
+  --color-fog-400: #97a5bb;
+  --color-accent: #ffc64d;
+  --color-brand: #fdbb30;
+  --color-brand-strong: #e3a622;
+  --color-brand-ink: #0a1430;
+  --color-thumb: #050f24;
+  --color-link: #ffc64d;
+  --color-highlight: rgb(255 198 77 / 0.06);
+  --color-highlight-soft: rgb(255 198 77 / 0.03);
+  --title-style: normal;
+  --title-size-adjust: none;
+  --team-trim-display: block;
+  --team-pattern: url("/themes/patterns/IND.svg");
+  --team-mark: url("https://cdn.nba.com/logos/nba/1610612754/primary/D/logo.svg");
+}
+
 [data-team="MIN"] {
   --color-ink-950: #060809;
   --color-ink-900: #0a0e10;

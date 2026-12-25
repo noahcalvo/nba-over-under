@@ -1,0 +1,11 @@
+/** Favorite team themes: the cookie that carries the choice, and the limits every theme must meet. */
+export const THEME = {
+  cookie: "courtline_team",
+  cookieDays: 365,
+  /** WCAG contrast ratio for text. */
+  minText: 4.5,
+  /** WCAG contrast ratio for shapes that must be seen without a label. */
+  minShape: 3,
+  /** OKLab distance between a theme's highlight and the colors that mean Over, Under and negative. */
+  minDistance: 0.15,
+} as const;

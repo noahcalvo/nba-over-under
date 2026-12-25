@@ -1,0 +1,120 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { themeFailures } from "./rules";
+import { THEMES } from "./themes";
+import { FIXED_COLORS, themeTokens } from "./tokens";
+import { THEME_TOKENS, type ThemeToken, type ThemeTokens } from "./types";
+
+const CSS = readFileSync(new URL("../../app/globals.css", import.meta.url), "utf8");
+
+function cssColor(name: string): string {
+  const value = new RegExp(`--color-${name}:\\s*([^;]+);`).exec(CSS)?.[1]?.trim();
+  if (!value) throw new Error(`globals.css has no --color-${name}`);
+  return value;
+}
+
+/** The default look's tokens. Its highlights are `color-mix` of the accent with transparent: the accent at that alpha. */
+function defaultTokens(): ThemeTokens {
+  const [r, g, b] = [1, 3, 5].map((at) => parseInt(cssColor("accent").slice(at, at + 2), 16));
+  const value = (token: ThemeToken) => {
+    const css = cssColor(token);
+    const tint = /^color-mix\(in oklab, var\(--color-accent\) (\d+)%, transparent\)$/.exec(css);
+    return tint ? `rgb(${r} ${g} ${b} / ${Number(tint[1]) / 100})` : css;
+  };
+  return Object.fromEntries(THEME_TOKENS.map((token) => [token, value(token)])) as ThemeTokens;
+}
+
+describe("fixed colors", () => {
+  it.each(Object.entries(FIXED_COLORS))("%s is the value in globals.css", (name, value) => {
+    expect(cssColor(name)).toBe(value);
+  });
+});
+
+describe("themeTokens", () => {
+  const tokens = themeTokens(THEMES.MIN);
+
+  it("has exactly the themed tokens", () => {
+    expect(Object.keys(tokens).sort()).toEqual([...THEME_TOKENS].sort());
+  });
+
+  it("builds the ramp and the text from base and tint", () => {
+    expect(tokens).toMatchObject({
+      "ink-950": "#060809",
+      "ink-900": "#0a0e10",
+      "ink-850": "#0d1315",
+      "ink-800": "#10191b",
+      "ink-700": "#172327",
+      "ink-600": "#203338",
+      "fog-50": "#f6f9f9",
+      "fog-300": "#b9c5d1",
+      "fog-400": "#99a7b7",
+    });
+  });
+
+  it("derives link, thumb and the highlights", () => {
+    expect(tokens.link).toBe(tokens.accent);
+    expect(tokens.thumb).toBe(tokens["ink-950"]);
+    expect(tokens.highlight).toBe(`rgb(165 220 255 / ${THEMES.MIN.highlight})`);
+    expect(tokens["highlight-soft"]).toBe(`rgb(165 220 255 / ${THEMES.MIN.highlightSoft})`);
+  });
+});
+
+describe("themes", () => {
+  it.each(Object.entries(THEMES))("%s is stored under its own team id", (id, theme) => {
+    expect(theme.teamId).toBe(id);
+  });
+
+  it.each(Object.values(THEMES))("$teamId keeps its highlight strengths within 0 to 0.1", (theme) => {
+    for (const alpha of [theme.highlight, theme.highlightSoft]) {
+      expect(alpha).toBeGreaterThanOrEqual(0);
+      expect(alpha).toBeLessThanOrEqual(0.1);
+    }
+  });
+
+  it.each(Object.values(THEMES))("$teamId meets every rule", (theme) => {
+    expect(themeFailures(themeTokens(theme))).toEqual([]);
+  });
+});
+
+describe("themeFailures", () => {
+  const min = themeTokens(THEMES.MIN);
+
+  it("lists exactly the default look's known exceptions", () => {
+    const failures = themeFailures(defaultTokens(), { distinct: false });
+    expect(failures.map(({ rule, pair, value }) => `${rule}: ${pair} ${value.toFixed(2)}`)).toEqual([
+      "text: under on highlight over ink-900 4.22",
+      "text: under on highlight over ink-850 3.95",
+      "text: under on highlight-soft over ink-850 4.46",
+      "text: negative on highlight over ink-850 4.34",
+    ]);
+  });
+
+  it("reports an accent that reads as Under", () => {
+    const tokens = themeTokens({ ...THEMES.MIN, accent: "#9b6bff" });
+    expect(themeFailures(tokens)).toContainEqual({ rule: "distinct", pair: "accent vs under", value: 0 });
+    expect(themeFailures(tokens, { distinct: false }).map((failure) => failure.rule)).not.toContain("distinct");
+  });
+
+  it("reports unreadable button text on the fill and on its hover", () => {
+    const failures = themeFailures({ ...min, "brand-ink": min.brand });
+    expect(failures).toContainEqual({ rule: "button", pair: "brand-ink on brand", value: 1 });
+    expect(failures.map((failure) => failure.pair)).toContain("brand-ink on brand-strong");
+  });
+
+  it("reports an accent too faint to see as a shape", () => {
+    const pairs = themeFailures({ ...min, accent: min["ink-800"] })
+      .filter((failure) => failure.rule === "shape")
+      .map((failure) => failure.pair);
+    expect(pairs).toEqual([
+      "accent on ink-950",
+      "accent on ink-900",
+      "accent on ink-850",
+      "accent on ink-800",
+      "accent on highlight over ink-850",
+    ]);
+  });
+
+  it("refuses a highlight it cannot composite", () => {
+    expect(() => themeFailures({ ...min, highlight: "#ffffff" })).toThrow(/highlight/);
+  });
+});

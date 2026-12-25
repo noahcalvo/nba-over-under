@@ -34,6 +34,8 @@ export function acceptReading(reading: ThemeReading): void {
   // has, and the cookie may have moved on since, from another tab.
   const news = !previous || reading.seenAt > previous.seenAt || reading.team !== previous.team;
   if (newest === reading && news) writeCookie(reading.team);
+  // The account turns out to have the team being tried on: nothing left to preview.
+  if (preview && preview.team === newest.team) preview = null;
   show();
 }
 

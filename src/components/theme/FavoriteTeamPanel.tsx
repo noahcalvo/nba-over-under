@@ -53,6 +53,11 @@ export function FavoriteTeamPanel({ teams, team, seenAt }: { teams: PickerTeam[]
   const current = newerReading(response, { team, seenAt }).team;
   // A saved team with no theme yet shows as "No team", and stays stored.
   const saved = teams.some((entry) => entry.teamId === current) ? current : null;
+  // A save that failed here may have reached the server: once a reading shows it did, there is no choice left to keep.
+  if (!saving && choice !== undefined && choice === saved) {
+    setChoice(undefined);
+    setError(null);
+  }
   const selected = saving ? saving.team : choice === undefined ? saved : choice;
   const dirty = selected !== saved;
   const story = teams.find((entry) => entry.teamId === selected)?.story ?? NO_TEAM_STORY;
@@ -160,6 +165,8 @@ export function FavoriteTeamPanel({ teams, team, seenAt }: { teams: PickerTeam[]
       return;
     }
 
+    // No answer of ours: the server may have saved it, so ask for a fresh reading.
+    if (result.ok || !result.code) void refreshOnceReachable();
     // Gone elsewhere: the preview ended with the page, so there is nothing to keep or to say.
     if (!visible.current) return;
     setChoice(next);
@@ -168,6 +175,19 @@ export function FavoriteTeamPanel({ teams, team, seenAt }: { teams: PickerTeam[]
       message: !result.ok && result.code ? result.message : SAVE_FAILED,
       signIn: !result.ok && result.code === "sign_in_required",
     });
+  }
+
+  /**
+   * Refreshes only after the server answers something: a refresh that can't reach it makes Next load the whole page
+   * again, which offline loses the preview and the message.
+   */
+  async function refreshOnceReachable() {
+    try {
+      const response = await fetch("/api/auth/get-session", { signal: AbortSignal.timeout(THEME.saveTimeoutMs) });
+      if (response.ok) router.refresh();
+    } catch {
+      // Still unreachable: the next page load reads the account.
+    }
   }
 
   function tile(value: Choice, city: string | null, name: string) {

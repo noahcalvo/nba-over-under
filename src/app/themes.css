@@ -803,3 +803,22 @@ html[data-team] a.text-link:not(.nav-link) {
   text-decoration-line: underline;
   text-underline-offset: 3px;
 }
+
+/*
+ * A disabled filled control: a faded team fill can leave its label unreadable, so it takes a neutral surface instead.
+ * Forced colors keep the fading, which is all that marks it as disabled there.
+ */
+@media not (forced-colors: active) {
+  html[data-team] .bg-brand:disabled {
+    background-color: var(--color-ink-700);
+    color: var(--color-fog-400);
+    opacity: 1;
+  }
+}
+
+/* Connected script faces: a capitalized title shows as typed. */
+[data-team="LAC"] .title-caps,
+[data-team="MIA"] .title-caps {
+  text-transform: none;
+  letter-spacing: normal;
+}

@@ -186,6 +186,15 @@ describe("preview", () => {
     expect(browser.team()).toBe("MIN");
   });
 
+  // After a save reported as failed, the server may turn out to have the previewed team.
+  it("ends once a reading agrees with it, so later readings show", () => {
+    client.acceptReading({ team: null, seenAt: 1 });
+    client.previewTeam("MIN");
+    client.acceptReading({ team: "MIN", seenAt: 2 });
+    client.acceptReading({ team: null, seenAt: 3 });
+    expect(browser.team()).toBeNull();
+  });
+
   it("can preview no team", () => {
     client.acceptReading({ team: "MIN", seenAt: 1 });
     client.previewTeam(null);

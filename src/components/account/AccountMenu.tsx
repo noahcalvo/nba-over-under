@@ -100,6 +100,7 @@ function SignedInMenu({ account, placement }: { account: Account; placement: Acc
   const [signOutFailed, setSignOutFailed] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const signOutButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     void authClient.getSession().catch(() => {});
@@ -122,6 +123,11 @@ function SignedInMenu({ account, placement }: { account: Account; placement: Acc
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [open]);
+
+  // Disabling "Sign out" while it ran dropped the focus; give it back unless the user has moved on to something.
+  useEffect(() => {
+    if (signOutFailed && !signingOut && document.activeElement === document.body) signOutButton.current?.focus();
+  }, [signOutFailed, signingOut]);
 
   async function signOut() {
     setSigningOut(true);
@@ -167,6 +173,7 @@ function SignedInMenu({ account, placement }: { account: Account; placement: Acc
         Favorite team
       </Link>
       <button
+        ref={signOutButton}
         type="button"
         onClick={signOut}
         disabled={signingOut}

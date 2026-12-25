@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { THEME } from "@/config/theme";
+import { contrast } from "./color";
 import { cssColor, globalsCssTokens } from "./globals-css";
-import { themeChecks, themeFailures } from "./rules";
+import { DISABLED_FILL, themeChecks, themeFailures } from "./rules";
 import { THEMES } from "./themes";
 import { DEFAULT_TOKENS, FIXED_COLORS, themeTokens } from "./tokens";
 import { THEME_TOKENS } from "./types";
@@ -107,6 +109,14 @@ function expectedChecks(): string[] {
     "distinct: accent vs negative",
   ];
 }
+
+// The default look fades a disabled button instead, so this is a rule for themes alone.
+describe("a disabled filled control", () => {
+  it.each(Object.values(THEMES))("$teamId keeps its label readable", (theme) => {
+    const tokens = themeTokens(theme);
+    expect(contrast(tokens[DISABLED_FILL.text], tokens[DISABLED_FILL.surface])).toBeGreaterThanOrEqual(THEME.minDisabledText);
+  });
+});
 
 describe("themeChecks", () => {
   const min = themeTokens(THEMES.MIN);

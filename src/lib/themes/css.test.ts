@@ -68,4 +68,16 @@ describe("themesCss", () => {
     expect(css).toContain(".team-trim {\n  background-image: var(--team-pattern);\n");
     expect(css).toContain(".team-mark {\n  background-image: var(--team-mark);\n}");
   });
+
+  it("gives a disabled filled control a neutral surface and muted text, under a theme only", () => {
+    expect(css).toContain(
+      "@media not (forced-colors: active) {\n  html[data-team] .bg-brand:disabled {\n    background-color: var(--color-ink-700);\n    color: var(--color-fog-400);\n    opacity: 1;\n  }\n}",
+    );
+  });
+
+  it("shows capitalized titles as typed in the script faces alone", () => {
+    expect(css).toContain(
+      '[data-team="LAC"] .title-caps,\n[data-team="MIA"] .title-caps {\n  text-transform: none;\n  letter-spacing: normal;\n}',
+    );
+  });
 });

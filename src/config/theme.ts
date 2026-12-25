@@ -8,6 +8,8 @@ export const THEME = {
   minText: 4.5,
   /** WCAG contrast ratio for shapes that must be seen without a label. */
   minShape: 3,
+  /** WCAG contrast ratio for the label of a disabled filled control under a theme. */
+  minDisabledText: 3,
   /** OKLab distance between a theme's highlight and the colors that mean Over, Under and negative. */
   minDistance: 0.15,
 } as const;

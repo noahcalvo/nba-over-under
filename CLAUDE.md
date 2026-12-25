@@ -309,22 +309,27 @@ Next API.
 
 ## Favorite team themes
 Spec `docs/superpowers/specs/2026-12-25-team-themes-design.md`. A signed-in account's team sets the colors, title face,
-logo mark and pattern band for that viewer only; with none, the default look and no theme downloads (except `/account`).
+logo mark and pattern band for that viewer only; with none, the default look and no pattern, mark or theme font
+(except `/account`).
 - Themed: `ink-*`, `fog-*`, the roles above and `thumb`. Never themed, because they carry meaning or identity: `over*`,
   `under*`, `positive`, `negative`, `progress`, `seat-*`.
 - Data: `src/lib/themes/themes.ts` (the one new home for hex), `themed-teams.ts` (client-safe id list),
   `public/themes/patterns/{TEAM}.svg`, faces in `src/app/theme-fonts.ts`. `src/app/themes.css` is generated: run
   `npm run themes:build` after changing the data or `css.ts`, and commit it. To add or change a theme edit those; tests
-  enforce contrast and highlight distance (`rules.ts`, `THEME` in `src/config/theme.ts`; a new translucent layer in a
-  component needs its alpha there) and check the patterns and faces. Verify every claim in a `story` against a source.
+  enforce contrast and highlight distance (rules in `rules.ts`, thresholds in `THEME`, `src/config/theme.ts`; a new
+  translucent layer in a component needs its alpha in `rules.ts`) and check the patterns and faces. Verify every claim in a `story` against a source.
 - Sync: the account (`users.favorite_team`, migration `0008_favorite_team`) is the truth; the readable cookie
   `courtline_team` is a display hint an inline head script turns into `<html data-team>` before paint. `ThemeSync` (in
   `AccountSlot`; `AccountThemeSync` on a page that reads the account without one) applies each server reading, newest
-  `seenAt` wins, because Next's hidden pages replay old ones. All DOM and cookie writes go through `theme-client.ts`.
+  `seenAt` wins, because Next's hidden pages replay old ones. After load, DOM and cookie writes go through `theme-client.ts` (the
+  boot script, `boot.ts`, also writes `data-team`).
   Saved only by `PUT /api/account/favorite-team` `{ teamId | null }` (`unknown_team`); Better Auth clients can't write it.
 - Trim (`TeamTrim`) is never behind text; no class on it may set `display`. The draft room hides the top band with
   `WithoutTopTrim`: its `data-no-top-trim` must be on a direct child of `<main>`.
-- Title faces apply through `font-title` (page and panel titles only).
+- Under a theme, a disabled control filled with `bg-brand` takes a neutral ink/fog look instead of fading (rule in
+  `css.ts`): a filled control needs that class to get it.
+- Title faces apply through `font-title` (page and panel titles only). A capitalized one also takes `title-caps`, which
+  drops the capitals in the connected script faces (LAC, MIA).
 
 ## Workflow
 - Task-driven: plans in `docs/superpowers/plans/`, executed one task at a time by subagents on the lightest model that

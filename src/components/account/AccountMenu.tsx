@@ -133,18 +133,21 @@ function SignedInMenu({ account, placement }: { account: Account; placement: Acc
     setSigningOut(true);
     setSignOutFailed(false);
     let failed: boolean;
+    let answered = true;
     try {
       // A refused request comes back as `{ error }`; one that never got through rejects.
       failed = Boolean((await authClient.signOut()).error);
     } catch {
       failed = true;
+      answered = false;
     }
     setSigningOut(false);
     if (failed) {
       setSignOutFailed(true);
       // The menu may have been closed while waiting; the alert is inside it.
       setOpen(true);
-      router.refresh();
+      // A refresh that can't reach the server makes Next load the whole page again, which offline loses the alert.
+      if (answered) router.refresh();
       return;
     }
     forgetTeam();

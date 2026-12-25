@@ -151,11 +151,11 @@ export const THEMES: Readonly<Record<TeamId, TeamTheme>> = {
   },
   // Red and yellow back for 2026–27: https://www.nba.com/news/rockets-unveil-new-uniforms-2026-27
   // The same, independently ("ketchup and mustard"): https://news.sportslogos.net/2026/10/20/every-new-uniform-logo-court-design-and-jersey-patch-for-the-2026-27-nba-season/basketball/
-  // Red and yellow return, with "Championship Yellow" for the 1994 and 1995 titles: https://www.si.com/nba/rockets/onsi/more-details-on-the-design-of-the-rockets-new-uniforms-and-logo
+  // Red and yellow return, linked to the 1994 and 1995 titles; the team calls the yellow trim "Championship Yellow": https://www.si.com/nba/rockets/onsi/more-details-on-the-design-of-the-rockets-new-uniforms-and-logo
   // NASA's Johnson Space Center: https://abc13.com/post/houston-rockets-unveil-new-uniforms-updated-logo/19234240/
   HOU: {
     teamId: "HOU",
-    story: "Red and Championship Yellow from the 1994 and 1995 title years, back for 2026–27, with rockets and stars for Houston, Space City.",
+    story: "Red and Championship Yellow from the 1994 and 1995 title years, back for 2026–27; the rockets and stars are for Houston, Space City.",
     base: "#100708",
     tint: "#b84a50",
     accent: "#ffcc3d",
@@ -186,7 +186,7 @@ export const THEMES: Readonly<Record<TeamId, TeamTheme>> = {
   // The flags as drawn: https://commons.wikimedia.org/wiki/File:ICS_Lima.svg, ICS_Alfa.svg, ICS_Charlie.svg
   LAC: {
     teamId: "LAC",
-    story: "Signal flags that spell L, A, C, as down the sides of the red uniforms introduced for 2024–25, which we pair with the team's pacific blue.",
+    story: "Signal flags that spell L, A, C, as down the sides of the red uniforms introduced for 2024–25.",
     base: "#080c26",
     tint: "#5068b8",
     accent: "#8cc4f2",
@@ -248,7 +248,7 @@ export const THEMES: Readonly<Record<TeamId, TeamTheme>> = {
   // Cream City cream is one of the team's colors: https://en.wikipedia.org/wiki/Milwaukee_Bucks
   MIL: {
     teamId: "MIL",
-    story: "Graded green bars like the “Irish Rainbow” down the sides of Bucks uniforms from 1977 to 1993, with a middle bar we colored Cream City cream.",
+    story: "Graded green bars like the “Irish Rainbow” down the sides of Bucks uniforms from 1977 to 1993.",
     base: "#041008",
     tint: "#3f7a50",
     accent: "#eee1c6",

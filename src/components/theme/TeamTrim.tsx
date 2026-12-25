@@ -5,8 +5,9 @@ export type TrimPlacement = "top" | "sidebar" | "page" | "tile";
 const PLACEMENT: Record<TrimPlacement, string> = {
   // First thing in a shell's <main>, cancelling its padding.
   top: "team-trim-top -mx-4 -mt-5 mb-5 h-10 border-b border-ink-700 sm:-mx-6 lg:-mx-8 lg:-mt-8 lg:mb-8 lg:h-18",
-  // Takes only the sidebar's spare height. The hairline is an inset shadow: a border would keep 1px when squeezed out.
-  sidebar: "min-h-0 max-h-28 flex-1 shadow-[inset_0_1px_0_var(--color-ink-700)]",
+  // Fills the slot SidebarFoot gives it, and is not worth showing in under 48px. `invisible`, since no class may set
+  // display. The hairline is an inset shadow: a border would keep 1px when squeezed out.
+  sidebar: "h-full [@container(height<3rem)]:invisible shadow-[inset_0_1px_0_var(--color-ink-700)]",
   page: "h-10 shrink-0 border-b border-ink-700 lg:h-18",
   tile: "h-10 w-full",
 };
@@ -31,7 +32,10 @@ export function TeamTrim({ placement }: { placement: TrimPlacement }) {
 export function SidebarFoot({ children }: { children: ReactNode }) {
   return (
     <div className="flex flex-1 flex-col justify-end">
-      <TeamTrim placement="sidebar" />
+      {/* The spare height, up to the band's full 112px; a size container, so the band can tell how much it got. */}
+      <div className="min-h-0 max-h-28 flex-1 [container-type:size]">
+        <TeamTrim placement="sidebar" />
+      </div>
       <div aria-hidden className="max-h-3 min-h-0 flex-[1000_1_0%]" />
       {children}
     </div>

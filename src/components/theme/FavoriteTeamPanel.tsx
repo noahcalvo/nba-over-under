@@ -9,11 +9,12 @@ import { BallIcon } from "@/components/icons/BallIcon";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
+import { THEME } from "@/config/theme";
 import type { PickerTeam } from "@/lib/themes/picker";
 import { newerReading, type ThemeReading } from "@/lib/themes/sync";
 import type { TeamId } from "@/lib/types";
 import { TeamTrim } from "./TeamTrim";
-import { acceptReading, endPreview, previewTeam } from "./theme-client";
+import { acceptReading, endPreview, previewTeam, watchLeaving } from "./theme-client";
 
 const PANEL_ID = "favorite-team";
 const NO_TEAM_STORY = "The Courtline look, with no team theme.";
@@ -67,6 +68,16 @@ export function FavoriteTeamPanel({ teams, team, seenAt }: { teams: PickerTeam[]
       setSavedNow(false);
     };
   }, []);
+
+  // Leaving the document doesn't unmount anything, and the back-forward cache can bring it back as it was.
+  useEffect(
+    () =>
+      watchLeaving(() => {
+        setChoice(undefined);
+        setError(null);
+      }),
+    [],
+  );
 
   // The panel streams in after a navigation to its hash has already looked for it.
   useEffect(() => {
@@ -125,7 +136,12 @@ export function FavoriteTeamPanel({ teams, team, seenAt }: { teams: PickerTeam[]
     busy.current = true;
     setSaving({ team: next });
     setError(null);
-    const result = await sendJson("/api/account/favorite-team", "PUT", { teamId: next });
+    const result = await sendJson(
+      "/api/account/favorite-team",
+      "PUT",
+      { teamId: next },
+      { timeoutMs: THEME.saveTimeoutMs },
+    );
     busy.current = false;
     setSaving(null);
 
@@ -217,7 +233,7 @@ export function FavoriteTeamPanel({ teams, team, seenAt }: { teams: PickerTeam[]
           </div>
         </fieldset>
         <p role="status" className="sr-only">
-          {dirty ? (error ? "" : story) : savedNow ? "Saved" : ""}
+          {saving ? "Saving…" : dirty ? (error ? "" : story) : savedNow ? "Saved" : ""}
         </p>
         {dirty && (
           <div

@@ -16,12 +16,18 @@ let newest: ThemeReading | null = null;
 /** The team being tried on, shown instead of the newest reading's. */
 let preview: { team: TeamId | null } | null = null;
 let watching = false;
+/** Signed out here, and no signed-out reading from a server yet: a reading with a team was made before the sign-out. */
+let signingOut = false;
 /** Marks already asked for, and those that didn't load. */
 const probed = new Set<TeamId>();
 const failed = new Set<TeamId>();
 
 /** Takes a server's reading of the account: remembers it, writes the cookie, and shows it unless previewing. */
 export function acceptReading(reading: ThemeReading): void {
+  if (signingOut) {
+    if (reading.team || reading.seenAt < (newest?.seenAt ?? 0)) return;
+    signingOut = false;
+  }
   const previous = newest;
   newest = newerReading(previous, reading);
   // Only a reading that adds something writes. A hidden page runs its effect again with what this document already
@@ -44,10 +50,25 @@ export function endPreview(): void {
 }
 
 /**
- * Signed out: the default look, here and in the next document. Dated just after what was remembered, so that replays
- * of older readings lose while any later server reading still counts.
+ * Drops a preview when the document is left, so one restored from the back-forward cache never shows an unsaved team,
+ * and tells the caller to drop the choice behind it. Returns the unsubscribe.
+ */
+export function watchLeaving(onLeave: () => void): () => void {
+  function leave() {
+    endPreview();
+    onLeave();
+  }
+  window.addEventListener("pagehide", leave);
+  return () => window.removeEventListener("pagehide", leave);
+}
+
+/**
+ * Signed out: the default look, here and in the next document. A navigation started before the sign-out can still land,
+ * with a later reading that names a team, so teams are ignored until a server reads signed out. Dated just after what
+ * was remembered, so that a hidden page's older signed-out reading doesn't count as that.
  */
 export function forgetTeam(): void {
+  signingOut = true;
   newest = { team: null, seenAt: (newest?.seenAt ?? 0) + 1 };
   preview = null;
   writeCookie(null);
@@ -74,6 +95,8 @@ export function watchRestores(): void {
   watching = true;
   window.addEventListener("pageshow", (event) => {
     if (!event.persisted) return;
+    // A document left that long ago has no navigation still landing, and may have been signed in to again.
+    signingOut = false;
     if (newest) newest = { team: cookieTeam(), seenAt: newest.seenAt + 1 };
     show();
   });

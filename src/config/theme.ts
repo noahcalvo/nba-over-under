@@ -2,6 +2,8 @@
 export const THEME = {
   cookie: "courtline_team",
   cookieDays: 365,
+  /** How long the picker waits for a save before reporting a failure. */
+  saveTimeoutMs: 10_000,
   /** WCAG contrast ratio for text. */
   minText: 4.5,
   /** WCAG contrast ratio for shapes that must be seen without a label. */

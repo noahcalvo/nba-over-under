@@ -136,6 +136,8 @@ function SignedInMenu({ account, placement }: { account: Account; placement: Acc
     setSigningOut(false);
     if (failed) {
       setSignOutFailed(true);
+      // The menu may have been closed while waiting; the alert is inside it.
+      setOpen(true);
       router.refresh();
       return;
     }

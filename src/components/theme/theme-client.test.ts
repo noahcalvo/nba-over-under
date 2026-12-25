@@ -45,6 +45,7 @@ function fakeBrowser(protocol = "http:") {
   vi.stubGlobal("location", { protocol });
   vi.stubGlobal("window", {
     addEventListener: (name: string, listener: (event: unknown) => void) => void listeners.set(name, listener),
+    removeEventListener: (name: string) => void listeners.delete(name),
   });
   vi.stubGlobal(
     "Image",
@@ -65,6 +66,8 @@ function fakeBrowser(protocol = "http:") {
     cookieWrites,
     probes,
     restoreFromBfcache: () => listeners.get("pageshow")?.({ persisted: true }),
+    leave: () => listeners.get("pagehide")?.({ persisted: true }),
+    listening: (name: string) => listeners.has(name),
   };
 }
 
@@ -226,14 +229,49 @@ describe("forgetTeam", () => {
     expect(browser.icons()).toEqual([]);
   });
 
-  it("holds against replays of older readings, and yields to a later server reading", () => {
+  // A navigation that started before the sign-out can land after it, with a newer reading that is still signed in.
+  it("ignores replays and late signed-in readings until the server reads signed out", () => {
     client.acceptReading({ team: "MIN", seenAt: 1 });
     client.forgetTeam();
     client.acceptReading({ team: "MIN", seenAt: 1 });
+    client.acceptReading({ team: "MIN", seenAt: 50 });
     expect(browser.team()).toBeNull();
     expect(browser.cookie()).toBe("");
-    client.acceptReading({ team: "MIN", seenAt: 50 });
+    client.acceptReading({ team: null, seenAt: 60 });
+    client.acceptReading({ team: "MIN", seenAt: 70 });
     expect(browser.team()).toBe("MIN");
     expect(browser.cookie()).toBe("courtline_team=MIN");
+  });
+
+  it("isn't released by a hidden page replaying an older signed-out reading", () => {
+    client.acceptReading({ team: null, seenAt: 1 });
+    client.acceptReading({ team: "MIN", seenAt: 10 });
+    client.forgetTeam();
+    client.acceptReading({ team: null, seenAt: 1 });
+    client.acceptReading({ team: "MIN", seenAt: 50 });
+    expect(browser.team()).toBeNull();
+  });
+
+  it("is over once the page is restored from the back-forward cache", () => {
+    client.watchRestores();
+    client.acceptReading({ team: "MIN", seenAt: 1 });
+    client.forgetTeam();
+    browser.restoreFromBfcache();
+    client.acceptReading({ team: "MIN", seenAt: 50 });
+    expect(browser.team()).toBe("MIN");
+  });
+});
+
+describe("watchLeaving", () => {
+  it("drops a preview as the page is left, then tells the caller, until unsubscribed", () => {
+    client.acceptReading({ team: null, seenAt: 1 });
+    const onLeave = vi.fn();
+    const stop = client.watchLeaving(onLeave);
+    client.previewTeam("MIN");
+    browser.leave();
+    expect(browser.team()).toBeNull();
+    expect(onLeave).toHaveBeenCalledTimes(1);
+    stop();
+    expect(browser.listening("pagehide")).toBe(false);
   });
 });

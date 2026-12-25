@@ -170,7 +170,8 @@ check "a forged link gets the same message" 200 "This link no longer works"
 grep -qiE '^referrer-policy: no-referrer[[:space:]]*$' <(curl -s -D - -o /dev/null "$BASE$INVITE") &&
   echo "PASS link pages send no Referer" || { echo "FAIL Referrer-Policy header missing"; FAILED=1; }
 
-call ana GET /
+# `/` redirects an account with a seat to its league; `/home` always lists them.
+call ana GET /home
 check "home lists the league" 200 "Smoke Test"
 call ana POST /api/leagues/demo/draft '{"type":"pause"}'
 check "demo league is read-only" 403 '"demo_league"'

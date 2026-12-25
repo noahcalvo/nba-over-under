@@ -59,7 +59,8 @@
 
 /*
  * No top band on a page marked `WithoutTopTrim`. Next keeps left pages mounted and hidden with an inline
- * `display: none`, so the mark counts only while its page shows.
+ * `display: none`, so the mark counts only while its page shows. `data-no-top-trim` must be on a direct child of
+ * <main>: deeper down it does nothing.
  */
 main:has(> [data-no-top-trim]:not([style*="display: none"])) > .team-trim-top {
   display: none;

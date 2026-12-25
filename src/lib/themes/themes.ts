@@ -290,7 +290,7 @@ export const THEMES: Readonly<Record<TeamId, TeamTheme>> = {
   // Mosaic tile signs in New York subway stations: https://en.wikipedia.org/wiki/New_York_City_Subway_tiles
   NYK: {
     teamId: "NYK",
-    story: "Subway station mosaic in blue, orange and white, a nod to the subway-token logo the Knicks introduced in 1995–96.",
+    story: "A subway station wall of blue tile with an orange and cream mosaic border, a nod to the subway-token logo the Knicks introduced in 1995–96.",
     base: "#050e24",
     tint: "#3f70c8",
     accent: "#ff9c4a",
@@ -349,7 +349,7 @@ export const THEMES: Readonly<Record<TeamId, TeamTheme>> = {
   // Sunburst uniforms on purple, debuted 7 November 1992 in Charles Barkley's first game as a Sun: https://www.nba.com/suns/news/they-re-back
   PHX: {
     teamId: "PHX",
-    story: "A rising sun on purple, for the sunburst uniforms of 1992 that debuted in Charles Barkley's first regular-season game as a Sun.",
+    story: "A sunburst on purple, for the uniforms that debuted in 1992 in Charles Barkley's first regular-season game as a Sun.",
     base: "#130a2a",
     tint: "#6a48c0",
     accent: "#ffa53d",

@@ -2,11 +2,11 @@ import type { TeamId } from "@/lib/types";
 import type { TeamTheme } from "./types";
 
 export const THEMES: Readonly<Record<TeamId, TeamTheme>> = {
-  // Red, yellow and black since 1968 (the team's account): https://www.nba.com/news/hawks-unveil-new-uniforms-official-release
-  // Feathers on the 2015 shorts: https://www.nba.com/hawks/features/atlanta-hawks-basketball-club-unveils-most-cutting-edge-uniform-pro-sports
+  // Red with yellow from 1972, black added 1992, the three back since 2020: https://en.wikipedia.org/wiki/Atlanta_Hawks
+  // Feathers down one leg of the 2015 shorts: https://www.nba.com/hawks/features/atlanta-hawks-basketball-club-unveils-most-cutting-edge-uniform-pro-sports
   ATL: {
     teamId: "ATL",
-    story: "Layered feathers like the ones on the 2015 shorts, in the torch red, yellow and black the Hawks have worn since arriving in Atlanta in 1968.",
+    story: "Layered feathers like the ones on the 2015 shorts, in Hawks torch red, yellow and black.",
     base: "#0d0a0b",
     tint: "#c23a45",
     accent: "#fdc944",
@@ -46,7 +46,7 @@ export const THEMES: Readonly<Record<TeamId, TeamTheme>> = {
     title: { italic: false, sizeAdjust: null },
   },
   // Alexander Julian's 1988 teal, purple and pinstripes: https://www.nba.com/hornets/news/the-often-imitated-never-duplicated-purple-and-teal-revolution
-  // Honeycomb cells on later uniforms (no source puts them on the 1988 ones): https://www.nba.com/hornets/release-uniforms-083120
+  // A "cell pattern" on later uniforms ("honeycomb" is our word for it; no source puts it on the 1988 ones): https://www.nba.com/hornets/release-uniforms-083120
   CHA: {
     teamId: "CHA",
     story: "Teal and purple pinstripes from Alexander Julian's 1988 uniforms, over the honeycomb worn on later Hornets sets.",
@@ -60,11 +60,11 @@ export const THEMES: Readonly<Record<TeamId, TeamTheme>> = {
     highlightSoft: 0.035,
     title: { italic: false, sizeAdjust: null },
   },
-  // Black with red pinstripes, 1995–96: https://africa.espn.com/nba/story/_/id/45909490/chicago-bulls-statement-edition-michael-jordan-red-pinstripes-uniforms
-  // Diamonds on the sides of the shorts: https://www.stadiumgoods.com/products/nba-reload-2-0-swingman-shorts-1995-chicago-bulls-light-blue-188723
+  // The 1995–96 black uniform had red pinstripes and no diamond on the shorts; the diamond is from the red and white
+  // uniforms, back to the first ones: https://en.wikipedia.org/wiki/Chicago_Bulls
   CHI: {
     teamId: "CHI",
-    story: "Red pinstripes on black from the 1995–96 alternate uniforms, with the diamond from the side of the shorts.",
+    story: "Red pinstripes on black from the 1995–96 alternates, joined with the diamond from the shorts of the Bulls' red and white uniforms.",
     base: "#0b0a0b",
     tint: "#a35560",
     accent: "#ffc4bf",

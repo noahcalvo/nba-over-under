@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { alt as ogImageAlt, size as ogImageSize } from "@/app/opengraph-image";
 import { LinkClaimForm } from "@/components/access/LinkClaimForm";
 import { Logo } from "@/components/shell/Logo";
+import { TrimmedPage } from "@/components/theme/TeamTrim";
 import { buttonClasses } from "@/components/ui/Button";
 import { PageFallback } from "@/components/ui/PageFallback";
 import { Panel } from "@/components/ui/Panel";
@@ -45,12 +46,14 @@ export async function generateMetadata({ params }: PageProps<"/i/[token]">): Pro
 
 export default function LinkPage({ params }: PageProps<"/i/[token]">) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col gap-8 px-4 py-10 sm:py-16">
-      <Logo />
-      <Suspense fallback={<PageFallback label="Checking your link…" />}>
-        <LinkContent params={params} />
-      </Suspense>
-    </main>
+    <TrimmedPage>
+      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-8 px-4 py-10 sm:py-16">
+        <Logo />
+        <Suspense fallback={<PageFallback label="Checking your link…" />}>
+          <LinkContent params={params} />
+        </Suspense>
+      </main>
+    </TrimmedPage>
   );
 }
 

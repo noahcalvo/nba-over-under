@@ -21,6 +21,7 @@
   --color-highlight-soft: rgb(165 220 255 / 0.04);
   --title-style: normal;
   --title-size-adjust: none;
+  --team-trim-display: block;
   --team-pattern: url("/themes/patterns/MIN.svg");
   --team-mark: url("https://cdn.nba.com/logos/nba/1610612750/primary/D/logo.svg");
 }
@@ -46,22 +47,18 @@
   --title-style: normal;
   --title-size-adjust: none;
   --font-title: initial;
+  --team-trim-display: none;
   --team-pattern: none;
   --team-mark: none;
 }
 
 .team-trim {
   background-image: var(--team-pattern);
+  display: var(--team-trim-display, none);
 }
 
 .team-mark {
   background-image: var(--team-mark);
-}
-
-.team-trim:not([data-team]:not([data-team="none"]) .team-trim, .team-trim[data-team]:not([data-team="none"])),
-.team-trim[data-team="none"],
-[data-team="none"] .team-trim:not([data-team="none"] [data-team]:not([data-team="none"]) .team-trim, .team-trim[data-team]) {
-  display: none;
 }
 
 html:not([data-team]) .team-mark,

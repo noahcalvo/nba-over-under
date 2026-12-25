@@ -6,6 +6,7 @@ import { Logo } from "@/components/shell/Logo";
 import { MobileHeader } from "@/components/shell/MobileHeader";
 import { ViewerLeaguesMenu } from "@/components/shell/ViewerLeaguesMenu";
 import { YourLeagues } from "@/components/shell/YourLeagues";
+import { SidebarFoot, TeamTrim } from "@/components/theme/TeamTrim";
 import { CHALLENGE } from "@/config/challenge";
 import { ChallengeBottomNav, ChallengeSidebarNav } from "./ChallengeNav";
 
@@ -25,12 +26,13 @@ export function ChallengeShell({ children }: { children: ReactNode }) {
         <Suspense fallback={null}>
           <YourLeagues />
         </Suspense>
-        <div className="mt-auto">
+        <SidebarFoot>
           <AccountSlot placement="sidebar" />
-        </div>
+        </SidebarFoot>
       </aside>
       <MobileHeader leagues={<ViewerLeaguesMenu />} nav={<GlobalNav />} />
       <main className="min-w-0 px-4 pb-28 pt-5 sm:px-6 lg:ml-64 lg:px-8 lg:pb-10 lg:pt-8">
+        <TeamTrim placement="top" />
         <LegacyNotice />
         {children}
       </main>

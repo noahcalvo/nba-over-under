@@ -32,6 +32,7 @@ describe("themesCss", () => {
       ...Object.fromEntries(THEME_TOKENS.map((token) => [`--color-${token}`, tokens[token]])),
       "--title-style": "normal",
       "--title-size-adjust": "none",
+      "--team-trim-display": "block",
       "--team-pattern": 'url("/themes/patterns/MIN.svg")',
       "--team-mark": 'url("https://cdn.nba.com/logos/nba/1610612750/primary/D/logo.svg")',
     });
@@ -50,13 +51,21 @@ describe("themesCss", () => {
       "--title-style": "normal",
       "--title-size-adjust": "none",
       "--font-title": "initial",
+      "--team-trim-display": "none",
       "--team-pattern": "none",
       "--team-mark": "none",
     });
   });
 
+  // Inherited, so a trim follows the nearest data-team at any depth, and hides where there is none.
+  it("shows the trim under a team and hides it everywhere else", () => {
+    expect(block('[data-team="MIN"]')["--team-trim-display"]).toBe("block");
+    expect(block('[data-team="none"]')["--team-trim-display"]).toBe("none");
+    expect(block(".team-trim").display).toBe("var(--team-trim-display, none)");
+  });
+
   it("feeds the pattern and mark through inherited properties", () => {
-    expect(css).toContain(".team-trim {\n  background-image: var(--team-pattern);\n}");
+    expect(css).toContain(".team-trim {\n  background-image: var(--team-pattern);\n");
     expect(css).toContain(".team-mark {\n  background-image: var(--team-mark);\n}");
   });
 });

@@ -31,11 +31,15 @@ const mockGameLogSource: GameLogSource = {
   },
 };
 
-/** ESPN, cached per team; with RECORD_SOURCE=static the mock game logs, to match the mock records. */
-export const gameLogSource: GameLogSource =
-  process.env.RECORD_SOURCE === "static"
-    ? mockGameLogSource
-    : cachedGameLogSource(espnGameLogSource, RECORDS.gameLogCacheSeconds * 1000, RECORDS.gameLogRetrySeconds * 1000);
+const isStatic = process.env.RECORD_SOURCE === "static";
+
+/** ESPN, uncached; with RECORD_SOURCE=static the mock game logs, to match the mock records. */
+export const freshGameLogSource: GameLogSource = isStatic ? mockGameLogSource : espnGameLogSource;
+
+/** The same, with ESPN cached per team. */
+export const gameLogSource: GameLogSource = isStatic
+  ? mockGameLogSource
+  : cachedGameLogSource(espnGameLogSource, RECORDS.gameLogCacheSeconds * 1000, RECORDS.gameLogRetrySeconds * 1000);
 
 /** A team's game log for the league's season. The demo league uses the mock log. Never rejects. */
 export async function readGameLog(league: Pick<League, "isDemo" | "seasonLabel">, teamId: TeamId): Promise<GameLogRead> {

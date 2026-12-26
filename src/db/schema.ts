@@ -288,6 +288,19 @@ export const teamRecords = pgTable(
   ],
 );
 
+/** Each team's completed games by season, for points over time. Written after the records (`refreshSeasonResults`). */
+export const teamResults = pgTable(
+  "team_results",
+  {
+    season: smallint("season").notNull(),
+    teamId: text("team_id").notNull(),
+    /** `encodeResults`: each game's Central day and W/L, in game order. */
+    games: text("games").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ name: "team_results_pkey", columns: [t.season, t.teamId] })],
+);
+
 /** One row per season: the last successful refresh, and the last attempt with its error. Locked during a refresh. */
 export const recordRefreshes = pgTable("record_refreshes", {
   season: smallint("season").primaryKey(),

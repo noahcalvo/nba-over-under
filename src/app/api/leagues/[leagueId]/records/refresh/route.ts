@@ -1,7 +1,10 @@
+import { after } from "next/server";
 import { refreshLeagueRecords } from "@/db/actions";
+import { seasonEndYear } from "@/lib/records/season";
 import { getAccount, signedOutError } from "@/server/account";
 import { getDb } from "@/server/db";
 import { errorResponse, isSameOrigin } from "@/server/http";
+import { syncSeasonResults } from "@/server/league-progress";
 import { recordSource } from "@/server/records";
 
 /** Commissioner: refresh team records for this league's season. */
@@ -23,5 +26,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/leagues/[le
       { status: 502 },
     );
   }
+  const season = seasonEndYear(value.status.seasonLabel);
+  if (season !== null) after(() => syncSeasonResults(season));
   return Response.json({ ok: true, records: value.status });
 }

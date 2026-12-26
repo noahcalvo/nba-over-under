@@ -174,7 +174,7 @@ Next API.
   read ESPN only for stale teams (results that don't add up to the record), so history first fills on the next records
   refresh. No panel in the guided demo; `RECORD_SOURCE=static` stores no results.
 - League summary (Overview tiles and "League fades", spec `docs/superpowers/specs/2026-12-26-league-summary-design.md`,
-  `src/lib/league-summary.ts`): about the whole league, never the selected manager. Draft IQ is the points of every
+  `src/lib/league-summary.ts`): about the whole league, never the selected manager. League Draft IQ is the points of every
   undrafted side (voided picks count as undrafted), as a tier (`DRAFT_IQ`, `src/config/league-summary.ts`; lower is
   better); it and "The one that got away" wait until the picks are final and every undrafted side is scored. The guided
   demo has no chart, so the tiles take its place.

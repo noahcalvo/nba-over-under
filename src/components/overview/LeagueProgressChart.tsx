@@ -20,8 +20,10 @@ const DATE_HALF_WIDTH = 24;
 const END_LABEL_GAP = 13;
 /** An end label moved further than this from its line's end gets a leader line. */
 const LEADER_AFTER = 6;
-/** Half the tooltip's width (w-48). */
-const TOOLTIP_HALF = 96;
+/** The tooltip's width (w-48). */
+const TOOLTIP_WIDTH = 192;
+/** Between the crosshair and the tooltip beside it. */
+const TOOLTIP_OFFSET = 12;
 
 /** `points` must not be empty. */
 export function LeagueProgressChart({
@@ -52,6 +54,11 @@ export function LeagueProgressChart({
   const found = points.findIndex((point) => point.day === activeDay);
   const activeIndex = found === -1 ? null : found;
   const active = activeIndex === null ? null : points[activeIndex]!;
+
+  // Beside the crosshair, on the side with more room, so the date's own points stay visible.
+  const activeX = activeIndex === null ? 0 : xs[activeIndex]!;
+  const tooltipLeft =
+    activeX < width / 2 ? activeX + TOOLTIP_OFFSET : activeX - TOOLTIP_OFFSET - TOOLTIP_WIDTH;
 
   // The selected manager is drawn last, on top.
   const drawn = [...managers].sort((a, b) => Number(a.id === selectedId) - Number(b.id === selectedId));
@@ -189,7 +196,7 @@ export function LeagueProgressChart({
           point={active}
           managers={managers}
           selectedId={selectedId}
-          left={Math.min(Math.max(xs[activeIndex!]!, TOOLTIP_HALF), width - TOOLTIP_HALF)}
+          left={Math.min(Math.max(tooltipLeft, 0), width - TOOLTIP_WIDTH)}
         />
       )}
     </div>
@@ -210,7 +217,7 @@ function Tooltip({
   return (
     <div
       role="status"
-      className="pointer-events-none absolute top-0 z-10 w-48 -translate-x-1/2 rounded-lg border border-ink-600 bg-ink-900 px-3 py-2 text-sm shadow-lg"
+      className="pointer-events-none absolute top-0 z-10 w-48 rounded-lg border border-ink-600 bg-ink-900 px-3 py-2 text-sm shadow-lg"
       style={{ left }}
     >
       <p className="font-semibold text-fog-50">{formatGameDayShort(point.day)}</p>

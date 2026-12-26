@@ -2,7 +2,7 @@ import type { Division } from "@/data/teams";
 import type { Side, TeamInfo } from "@/lib/types";
 
 export type TeamFilter = "all" | "unpicked" | "East" | "West";
-export type TeamSort = "conference" | "team" | "line_desc" | "line_asc" | "movement";
+export type TeamSort = "team" | "line_desc" | "line_asc" | "movement";
 
 export interface GridTeam {
   info: TeamInfo;
@@ -23,7 +23,6 @@ export const FILTER_OPTIONS: ReadonlyArray<{ value: TeamFilter; label: string }>
 ];
 
 export const SORT_OPTIONS: ReadonlyArray<{ value: TeamSort; label: string }> = [
-  { value: "conference", label: "Conference (A → Z)" },
   { value: "team", label: "Team (A → Z)" },
   { value: "line_desc", label: "Line (high → low)" },
   { value: "line_asc", label: "Line (low → high)" },
@@ -39,9 +38,8 @@ export function filterTeams<T extends GridTeam>(teams: readonly T[], filter: Tea
   );
 }
 
-const fullName = (team: GridTeam) => `${team.info.city} ${team.info.name}`;
-const byConference = (a: GridTeam, b: GridTeam) =>
-  a.info.conference.localeCompare(b.info.conference) || fullName(a).localeCompare(fullName(b));
+/** By nickname, the name the cards show. */
+const byName = (a: GridTeam, b: GridTeam) => a.info.name.localeCompare(b.info.name);
 /** Nulls last; descending when `desc`. */
 function compareNumbers(a: number | null, b: number | null, desc: boolean): number {
   if (a === null || b === null) return a === b ? 0 : a === null ? 1 : -1;
@@ -52,15 +50,13 @@ const size = (move: number | null) => (move === null ? null : Math.abs(move));
 export function sortTeams<T extends GridTeam>(teams: readonly T[], sort: TeamSort): T[] {
   const copy = [...teams];
   switch (sort) {
-    case "team":
-      return copy.sort((a, b) => fullName(a).localeCompare(fullName(b)));
     case "line_desc":
-      return copy.sort((a, b) => compareNumbers(a.line, b.line, true) || byConference(a, b));
+      return copy.sort((a, b) => compareNumbers(a.line, b.line, true) || byName(a, b));
     case "line_asc":
-      return copy.sort((a, b) => compareNumbers(a.line, b.line, false) || byConference(a, b));
+      return copy.sort((a, b) => compareNumbers(a.line, b.line, false) || byName(a, b));
     case "movement":
-      return copy.sort((a, b) => compareNumbers(size(a.move), size(b.move), true) || byConference(a, b));
+      return copy.sort((a, b) => compareNumbers(size(a.move), size(b.move), true) || byName(a, b));
     default:
-      return copy.sort(byConference);
+      return copy.sort(byName);
   }
 }

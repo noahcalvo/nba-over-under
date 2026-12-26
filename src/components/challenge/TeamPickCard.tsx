@@ -26,14 +26,14 @@ function sideClass(side: Side, selected: Side | null): string {
 function LockedPick({ side }: { side: Side | null }) {
   if (side === null) {
     return (
-      <p className={`mt-3 flex items-center justify-center border border-dashed border-ink-600 text-fog-400 ${SIDE_BASE}`}>
+      <p className={`flex items-center justify-center border border-dashed border-ink-600 text-fog-400 ${SIDE_BASE}`}>
         No pick
       </p>
     );
   }
   const label = SIDES.find((option) => option.side === side)?.label ?? side;
   return (
-    <p className={`mt-3 flex items-center justify-center ${SIDE_BASE} ${SELECTED[side]}`}>
+    <p className={`flex items-center justify-center ${SIDE_BASE} ${SELECTED[side]}`}>
       <span className="sr-only">Your pick: </span>
       {label}
     </p>
@@ -99,7 +99,7 @@ export function TeamPickCard({
   const fullName = `${team.info.city} ${team.info.name}`;
   const unsaved = !locked && hasSaved && team.side !== team.savedSide;
   return (
-    <li className="min-w-0 rounded-xl border border-ink-700 bg-ink-850/90 p-3">
+    <li className="flex min-w-0 flex-col rounded-xl border border-ink-700 bg-ink-850/90 p-3">
       <div className="flex items-start gap-3">
         <TeamLogo team={team.info} size={40} />
         <div className="min-w-0 flex-1">
@@ -113,24 +113,27 @@ export function TeamPickCard({
         </div>
       </div>
       <LineRow team={team} frozen={frozen} />
-      {locked ? (
-        <LockedPick side={team.side} />
-      ) : (
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          {SIDES.map(({ side, label }) => (
-            <button
-              key={side}
-              type="button"
-              aria-pressed={team.side === side}
-              aria-label={`${label}${team.line === null ? "" : ` ${formatNumber(team.line)}`} for the ${fullName}`}
-              onClick={() => onPick(side)}
-              className={sideClass(side, team.side)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
+      {/* At the bottom of the card, so picks line up across a row whatever the line above them says. */}
+      <div className="mt-auto pt-3">
+        {locked ? (
+          <LockedPick side={team.side} />
+        ) : (
+          <div className="grid grid-cols-2 gap-2">
+            {SIDES.map(({ side, label }) => (
+              <button
+                key={side}
+                type="button"
+                aria-pressed={team.side === side}
+                aria-label={`${label}${team.line === null ? "" : ` ${formatNumber(team.line)}`} for the ${fullName}`}
+                onClick={() => onPick(side)}
+                className={sideClass(side, team.side)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </li>
   );
 }

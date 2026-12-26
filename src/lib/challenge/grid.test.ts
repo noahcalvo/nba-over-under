@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TEAM_DIVISIONS, TEAM_INFO } from "@/data/teams";
-import { filterTeams, sortTeams, type GridTeam } from "./grid";
+import { filterTeams, SORT_OPTIONS, sortTeams, type GridTeam } from "./grid";
 import type { Side } from "@/lib/types";
 
 function grid(overrides: Record<string, Partial<Pick<GridTeam, "line" | "move" | "side">>> = {}): GridTeam[] {
@@ -36,17 +36,16 @@ describe("filterTeams", () => {
 });
 
 describe("sortTeams", () => {
-  it("conference puts ATL first and UTA last", () => {
-    const sorted = sortTeams(grid(), "conference");
-    expect(sorted[0].info.id).toBe("ATL");
-    expect(sorted[29].info.id).toBe("UTA");
-    expect(sorted[14].info.conference).toBe("East");
-    expect(sorted[15].info.conference).toBe("West");
+  it("offers team first and no conference sort", () => {
+    expect(SORT_OPTIONS.map((option) => option.value)).toEqual(["team", "line_desc", "line_asc", "movement"]);
   });
-  it("team sorts by full name", () => {
-    const sorted = sortTeams(grid(), "team");
-    expect(sorted[0].info.id).toBe("ATL");
-    expect(sorted[29].info.id).toBe("WAS");
+  it("team sorts by the name shown on the card, not the city", () => {
+    const names = sortTeams(grid(), "team").map((team) => team.info.name);
+    expect(names.slice(0, 4)).toEqual(["76ers", "Bucks", "Bulls", "Cavaliers"]);
+    expect(names.slice(-2)).toEqual(["Warriors", "Wizards"]);
+  });
+  it.each(["line_desc", "line_asc", "movement"] as const)("%s breaks ties by the shown name", (sort) => {
+    expect(ids(sortTeams(grid(), sort))).toEqual(ids(sortTeams(grid(), "team")));
   });
   it("line_desc puts the highest first and null lines last", () => {
     const sorted = sortTeams(grid({ MIN: { line: 55.5 }, BOS: { line: null }, ATL: { line: 30.5 } }), "line_desc");

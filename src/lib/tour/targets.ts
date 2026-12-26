@@ -21,7 +21,7 @@ export const TOUR_TARGET_IDS = [
   "highlight-pick",
   "highlight-pick-team",
   "standings",
-  "fades",
+  "my-fade",
   "season-awards",
   "season-progress",
   "team-stats",

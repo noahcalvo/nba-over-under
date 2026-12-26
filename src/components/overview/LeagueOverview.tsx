@@ -13,11 +13,11 @@ import type { League, Team } from "@/lib/types";
 import { ClosestCalls } from "./ClosestCalls";
 import { FadesPanel } from "./FadesPanel";
 import { LeagueProgressPanel } from "./LeagueProgressPanel";
+import { LeagueSummary } from "./LeagueSummary";
 import { PicksPanel } from "./PicksPanel";
 import { RecordsStatus } from "./RecordsStatus";
 import { SeasonAwardsPanel } from "./SeasonAwardsPanel";
 import { StandingsPanel } from "./StandingsPanel";
-import { SummaryStats } from "./SummaryStats";
 
 export function LeagueOverview({
   league,
@@ -49,6 +49,7 @@ export function LeagueOverview({
   const standings = basis === "final" && final.anyScored ? final : projected;
   const row = standings.rows.find((candidate) => candidate.managerId === selectedId) ?? standings.rows[0];
   const manager = findManager(league.managers, row.managerId)!;
+  const summary = <LeagueSummary league={league} teams={teams} standings={standings} columns={progress ? 4 : 2} />;
 
   return (
     <div className="flex flex-col gap-6">
@@ -60,10 +61,9 @@ export function LeagueOverview({
       {records && (
         <RecordsStatus leagueId={league.id} status={records} canRefresh={canRefreshRecords(league, viewerId)} />
       )}
-      {/* On wide screens the chart sits under the picks and grows to the side column's height; below that it comes last. */}
-      <div
-        className={`grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(300px,360px)] ${progress ? "xl:grid-rows-[auto_1fr]" : ""}`}
-      >
+      {/* On wide screens the chart sits under the picks and grows to the side column's height; below that it comes last.
+          Without a chart the league tiles take its place. */}
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(300px,360px)] xl:grid-rows-[auto_1fr]">
         <PicksPanel
           leagueId={league.id}
           managers={league.managers}
@@ -77,7 +77,7 @@ export function LeagueOverview({
           draftComplete={league.draft.status === "complete"}
           highlightPick={highlightPick}
         />
-        <div className={`flex min-w-0 flex-col gap-6 ${progress ? "xl:row-span-2" : ""}`}>
+        <div className="flex min-w-0 flex-col gap-6 xl:row-span-2">
           <StandingsPanel
             standings={standings}
             managers={league.managers}
@@ -86,15 +86,13 @@ export function LeagueOverview({
             onSelect={setSelectedId}
           />
           <SeasonAwardsPanel awards={standings.awards} managers={league.managers} viewerId={viewerId} />
-          <FadesPanel row={row} managers={league.managers} />
+          <FadesPanel standings={standings} managers={league.managers} viewerId={viewerId} />
         </div>
-        {progress && (
-          <div className="min-w-0 xl:col-start-1 xl:row-start-2">
-            <LeagueProgressPanel progress={progress} managers={league.managers} />
-          </div>
-        )}
+        <div className="min-w-0 xl:col-start-1 xl:row-start-2">
+          {progress ? <LeagueProgressPanel progress={progress} managers={league.managers} /> : summary}
+        </div>
       </div>
-      <SummaryStats row={row} standings={standings} isViewer={row.managerId === viewerId} />
+      {progress && summary}
       {standings.basis === "projected" && <ClosestCalls calls={closestCalls(row)} />}
     </div>
   );

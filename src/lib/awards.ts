@@ -42,6 +42,10 @@ const TIE_TOLERANCE = 1e-9;
 /** Picks are final once regular drafting is over. */
 const PICKS_FINAL: ReadonlySet<DraftStatus> = new Set(["fades", "complete"]);
 
+export function picksAreFinal(status: DraftStatus): boolean {
+  return PICKS_FINAL.has(status);
+}
+
 /**
  * The awards on a basis, from every retained pick (the caller passes only eligible picks: kept, not voided, owned by a
  * league manager). Decided only when every pick is scored: projected once each drafted team has played, final once each
@@ -60,7 +64,7 @@ export function decideAwards(
     best: [],
     worst: [],
   });
-  if (!PICKS_FINAL.has(draftStatus) || calls.length === 0) return pending("draft");
+  if (!picksAreFinal(draftStatus) || calls.length === 0) return pending("draft");
   if (calls.some((call) => call.evaluation.status !== "scored")) {
     return pending(basis === "projected" ? "no_games" : "unsettled");
   }

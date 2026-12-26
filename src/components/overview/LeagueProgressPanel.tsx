@@ -32,7 +32,6 @@ interface Props {
   /** Never rejects: `readLeagueProgress` reports a failed read as null. */
   progress: Promise<LeagueProgressRead | null>;
   managers: Manager[];
-  selectedId: string;
 }
 
 /** The panel shell streams: the heading shows at once and the chart arrives with the stored results. */
@@ -67,7 +66,7 @@ function Skeleton() {
   );
 }
 
-function LeagueProgressSection({ progress: progressPromise, managers, selectedId }: Props) {
+function LeagueProgressSection({ progress: progressPromise, managers }: Props) {
   const read = use(progressPromise);
   const progress = read?.progress ?? null;
   const lines = read?.lines ?? {};
@@ -105,8 +104,8 @@ function LeagueProgressSection({ progress: progressPromise, managers, selectedId
         <p className="mt-6 py-12 text-center text-fog-300">{EMPTY_MESSAGES[progress.status]}</p>
       ) : (
         <>
-          <LeagueProgressChart key={range} points={points} managers={managers} lines={lines} selectedId={selectedId} />
-          <Legend totals={points.at(-1)!.totals} managers={managers} lines={lines} selectedId={selectedId} />
+          <LeagueProgressChart key={range} points={points} managers={managers} lines={lines} />
+          <Legend totals={points.at(-1)!.totals} managers={managers} lines={lines} />
           {progress.behind && (
             <p className="mt-3 text-sm text-fog-400">
               Some game results haven&apos;t loaded yet, so recent days may be missing. The latest point still matches the
@@ -123,20 +122,15 @@ function Legend({
   totals,
   managers,
   lines,
-  selectedId,
 }: {
   totals: Readonly<Record<string, number>>;
   managers: Manager[];
   lines: Readonly<Record<string, LineStyle>>;
-  selectedId: string;
 }) {
   return (
     <ul className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-fog-50">
       {rankByTotal(managers, totals).map(({ manager, total }) => (
-        <li
-          key={manager.id}
-          className={`flex max-w-full min-w-0 items-center gap-2 ${manager.id === selectedId ? "font-semibold" : ""}`}
-        >
+        <li key={manager.id} className="flex max-w-full min-w-0 items-center gap-2">
           <LineSwatch line={lines[manager.id]!} />
           <ManagerMark manager={manager} line={lines[manager.id]!} size={20} />
           <span className="max-w-48 truncate">{managerLabel(manager)}</span>

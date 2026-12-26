@@ -12,7 +12,7 @@ moved over the season, day by day and week by week, so the standings have a stor
 - A "Season progress" panel on the league Overview, styled like the team page's: under the picks, in their column, on wide
   screens (it grows to the side column's height), and after the side panels below that.
 - One line per manager in their favorite team's color, or a seat color without one. Lines that would look alike take another
-  of the team's colors, then a dash pattern. The manager selected in the standings is bold, the others thinner.
+  of the team's colors, then a dash pattern. Every line and name has the same weight, whoever is selected.
   Each line ends in the team's logo (or the manager's initials) and, where there is room, the manager's name, so color is
   never the only cue.
 - "Last 2 weeks": one point per calendar day. "Full season": one point per week (each Sunday), plus the first and latest day.

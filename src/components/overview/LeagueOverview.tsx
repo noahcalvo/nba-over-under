@@ -90,7 +90,7 @@ export function LeagueOverview({
         </div>
         {progress && (
           <div className="min-w-0 xl:col-start-1 xl:row-start-2">
-            <LeagueProgressPanel progress={progress} managers={league.managers} selectedId={row.managerId} />
+            <LeagueProgressPanel progress={progress} managers={league.managers} />
           </div>
         )}
       </div>

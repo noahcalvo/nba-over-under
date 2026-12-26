@@ -35,12 +35,10 @@ export function LeagueProgressChart({
   points,
   managers,
   lines,
-  selectedId,
 }: {
   points: ProgressPoint[];
   managers: Manager[];
   lines: Readonly<Record<string, LineStyle>>;
-  selectedId: string;
 }) {
   const [containerRef, { width, height }] = useSize<HTMLDivElement>();
   const [activeDay, setActiveDay] = useState<string | null>(null);
@@ -69,9 +67,7 @@ export function LeagueProgressChart({
   const tooltipLeft =
     activeX < width / 2 ? activeX + TOOLTIP_OFFSET : activeX - TOOLTIP_OFFSET - TOOLTIP_WIDTH;
 
-  // The selected manager is drawn last, on top.
-  const drawn = [...managers].sort((a, b) => Number(a.id === selectedId) - Number(b.id === selectedId));
-  const ends = drawn.map((manager) => y(points[last]!.totals[manager.id]!));
+  const ends = managers.map((manager) => y(points[last]!.totals[manager.id]!));
   // Marks shrink rather than overlap when many managers share a short chart.
   const markGap = Math.min(MARK_SIZE + 2, plotHeight / Math.max(1, managers.length - 1));
   const markSize = Math.min(MARK_SIZE, markGap);
@@ -135,8 +131,7 @@ export function LeagueProgressChart({
             <line x1={xs[activeIndex]} x2={xs[activeIndex]} y1={MARGIN.top} y2={bottom} className="stroke-fog-400/60" />
           )}
 
-          {drawn.map((manager, order) => {
-            const selected = manager.id === selectedId;
+          {managers.map((manager, order) => {
             const line = points.map((point, i): [number, number] => [xs[i]!, y(point.totals[manager.id]!)]);
             const dots = activeIndex === null || activeIndex === last ? [last] : [activeIndex, last];
             const labelY = labelYs[order]!;
@@ -148,7 +143,7 @@ export function LeagueProgressChart({
                     d={linePath(line)}
                     fill="none"
                     stroke={color}
-                    strokeWidth={selected ? 4 : 2}
+                    strokeWidth={2.5}
                     strokeDasharray={dash ?? undefined}
                     strokeLinejoin="round"
                   />
@@ -158,7 +153,7 @@ export function LeagueProgressChart({
                     key={i}
                     cx={line[i]![0]}
                     cy={line[i]![1]}
-                    r={selected ? 5 : 3.5}
+                    r={4}
                     strokeWidth={1.5}
                     fill={color}
                     className="stroke-ink-850"
@@ -197,7 +192,7 @@ export function LeagueProgressChart({
       )}
       {width > 0 &&
         height > 0 &&
-        drawn.map((manager, order) => (
+        managers.map((manager, order) => (
           <div
             key={manager.id}
             aria-hidden
@@ -206,9 +201,7 @@ export function LeagueProgressChart({
           >
             <ManagerMark manager={manager} line={lines[manager.id]!} size={markSize} />
             {showNames && (
-              <span className={`w-28 truncate ${manager.id === selectedId ? "font-bold text-fog-50" : "text-fog-300"}`}>
-                {managerLabel(manager)}
-              </span>
+              <span className="w-28 truncate text-fog-50">{managerLabel(manager)}</span>
             )}
           </div>
         ))}
@@ -217,7 +210,6 @@ export function LeagueProgressChart({
           point={active}
           managers={managers}
           lines={lines}
-          selectedId={selectedId}
           left={Math.min(Math.max(tooltipLeft, 0), width - TOOLTIP_WIDTH)}
         />
       )}
@@ -229,13 +221,11 @@ function Tooltip({
   point,
   managers,
   lines,
-  selectedId,
   left,
 }: {
   point: ProgressPoint;
   managers: Manager[];
   lines: Readonly<Record<string, LineStyle>>;
-  selectedId: string;
   left: number;
 }) {
   return (
@@ -250,9 +240,7 @@ function Tooltip({
         {rankByTotal(managers, point.totals).map(({ manager, total }) => (
           <li key={manager.id} className="flex items-center gap-2">
             <LineSwatch line={lines[manager.id]!} />
-            <span className={`min-w-0 flex-1 truncate ${manager.id === selectedId ? "text-fog-50" : "text-fog-300"}`}>
-              {managerLabel(manager)}
-            </span>
+            <span className="min-w-0 flex-1 truncate text-fog-50">{managerLabel(manager)}</span>
             <span className="font-semibold tabular-nums text-fog-50">{formatSigned(total)}</span>
           </li>
         ))}

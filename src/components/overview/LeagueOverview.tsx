@@ -5,12 +5,14 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { canRefreshRecords } from "@/lib/league/permissions";
 import { findManager } from "@/lib/league/managers";
 import { indexTeams } from "@/lib/lines";
+import type { LeagueProgress } from "@/lib/league-progress/progress";
 import type { Basis } from "@/lib/scoring";
 import { closestCalls, computeStandings } from "@/lib/standings";
 import type { RecordStatus } from "@/lib/records/types";
 import type { League, Team } from "@/lib/types";
 import { ClosestCalls } from "./ClosestCalls";
 import { FadesPanel } from "./FadesPanel";
+import { LeagueProgressPanel } from "./LeagueProgressPanel";
 import { PicksPanel } from "./PicksPanel";
 import { RecordsStatus } from "./RecordsStatus";
 import { SeasonAwardsPanel } from "./SeasonAwardsPanel";
@@ -24,6 +26,7 @@ export function LeagueOverview({
   records,
   initialBasis,
   highlightPick,
+  progress,
 }: {
   league: League;
   teams: Team[];
@@ -33,6 +36,8 @@ export function LeagueOverview({
   initialBasis?: Basis;
   /** A pick to name for a guided tour (its row and team link). */
   highlightPick?: number;
+  /** The season-progress chart's points; no panel without it (the guided demo's games have no dates). */
+  progress?: Promise<LeagueProgress | null>;
 }) {
   const teamsById = useMemo(() => indexTeams(teams), [teams]);
   const projected = useMemo(() => computeStandings(league, teamsById, "projected"), [league, teamsById]);
@@ -81,6 +86,7 @@ export function LeagueOverview({
           <FadesPanel row={row} managers={league.managers} />
         </div>
       </div>
+      {progress && <LeagueProgressPanel progress={progress} managers={league.managers} selectedId={row.managerId} />}
       <SummaryStats row={row} standings={standings} isViewer={row.managerId === viewerId} />
       {standings.basis === "projected" && <ClosestCalls calls={closestCalls(row)} />}
     </div>

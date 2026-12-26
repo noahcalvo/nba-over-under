@@ -41,6 +41,19 @@
   --color-seat-10: #9c36b5;
   --color-seat-11: #5c940d;
   --color-seat-12: #8a5a44;
+  /* The seat colors as chart lines: brighter and further apart, so neighbours stay distinct on ink-850. */
+  --color-seat-line-1: #2f6bea;
+  --color-seat-line-2: #1fae62;
+  --color-seat-line-3: #86d8ff;
+  --color-seat-line-4: #b679ff;
+  --color-seat-line-5: #f0692e;
+  --color-seat-line-6: #f0609a;
+  --color-seat-line-7: #1fa3bd;
+  --color-seat-line-8: #d6a312;
+  --color-seat-line-9: #a9b4c2;
+  --color-seat-line-10: #d65cf0;
+  --color-seat-line-11: #8fc92b;
+  --color-seat-line-12: #c08a6e;
 }
 
 @theme inline {

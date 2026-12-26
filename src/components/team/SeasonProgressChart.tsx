@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useState, type KeyboardEvent } from "react";
+import { linePath, useSize } from "@/components/ui/chart";
 import { formatGameDate, formatNumber } from "@/lib/format";
 import type { ChartModel, ChartPoint } from "@/lib/game-log/chart-model";
 import type { TeamId } from "@/lib/types";
@@ -8,25 +9,6 @@ import type { TeamId } from "@/lib/types";
 const MARGIN = { top: 34, right: 16, bottom: 46, left: 50 };
 const FULL_SEASON_TICKS = [1, 10, 20, 30, 40, 50, 60, 70, 82];
 const DASH = "7 6";
-
-function useSize<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
-  const [size, setSize] = useState({ width: 0, height: 0 });
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    const observer = new ResizeObserver(([entry]) =>
-      setSize({ width: entry.contentRect.width, height: entry.contentRect.height }),
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-  return [ref, size] as const;
-}
-
-function linePath(points: Array<[number, number]>): string {
-  return points.map(([x, y], index) => `${index === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`).join("");
-}
 
 export function SeasonProgressChart({
   model,

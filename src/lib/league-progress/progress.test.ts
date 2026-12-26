@@ -123,7 +123,6 @@ describe("leagueProgress points", () => {
     expect(progress.weekly.find((point) => point.day === "2026-11-01")!.totals).toEqual(expected);
     expect(progress.daily.find((point) => point.day === "2026-11-01")!.totals).toEqual(expected);
 
-
     // Both a fade and the awards are part of those numbers.
     const lookup = indexTeams([team("P", 40.5, 3, 1), team("Q", 30.5, 1, 2)]);
     const { rows, awards } = computeStandings(league(), lookup, "projected");

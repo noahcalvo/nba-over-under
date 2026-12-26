@@ -1,4 +1,5 @@
 import "server-only";
+import { listConnectedSeats } from "@/db/accounts";
 import { findLink, listActiveLinks } from "@/db/links";
 import { linkPath, NO_ACCESS, type LeagueAccess, type LinkRecord } from "@/lib/access/links";
 import { signLinkId, verifyLinkToken } from "@/lib/access/tokens";
@@ -18,6 +19,11 @@ export function verifyLink(token: string): Promise<string | null> {
 export async function readLinkToken(token: string): Promise<LinkRecord | null> {
   const linkId = await verifyLink(token);
   return linkId ? findLink(await getDb(), linkId) : null;
+}
+
+/** The seats of a league that an account holds, for the commissioner's Settings page. */
+export async function getConnectedSeats(leagueId: string): Promise<string[]> {
+  return listConnectedSeats(await getDb(), leagueId);
 }
 
 /** The links this viewer may see: the league invite and pending seat invites, for the commissioner only. None once the league is archived. */

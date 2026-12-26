@@ -22,6 +22,12 @@ export async function seatHolder(db: Db | Tx, leagueId: string, managerId: strin
   return row?.userId ?? null;
 }
 
+/** The seats of a league that an account holds. A named seat missing here was claimed before accounts, or reset. */
+export async function listConnectedSeats(db: Db, leagueId: string): Promise<string[]> {
+  const rows = await db.select({ managerId: userSeats.managerId }).from(userSeats).where(eq(userSeats.leagueId, leagueId));
+  return rows.map((row) => row.managerId);
+}
+
 /**
  * Seats an account as the manager. A plain insert: the caller decides under the league lock, and the primary key
  * (one seat per account per league) and `user_seats_seat_unique` (one account per seat) reject anything it missed.

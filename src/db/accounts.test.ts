@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { buildDemoLeague } from "@/data/demo-league";
 import {
   bindUserSeat,
+  listConnectedSeats,
   listUserLeagues,
   loadUserSeats,
   seatHolder,
@@ -31,6 +32,14 @@ beforeEach(async () => {
 });
 
 describe("user seats", () => {
+  it("lists only this league's seats that an account holds", async () => {
+    await createLeague("lg0002", "Bricks");
+    await bindUserSeat(db, u1, "lg0001", "m1");
+    await bindUserSeat(db, u2, "lg0001", "m3");
+    await bindUserSeat(db, u1, "lg0002", "m2");
+    expect((await listConnectedSeats(db, "lg0001")).sort()).toEqual(["m1", "m3"]);
+  });
+
   it("binds one seat per user per league", async () => {
     await bindUserSeat(db, u1, "lg0001", "m1");
     await expect(bindUserSeat(db, u1, "lg0001", "m2")).rejects.toThrow();

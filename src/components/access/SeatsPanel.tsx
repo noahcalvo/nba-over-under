@@ -6,19 +6,31 @@ import { Button } from "@/components/ui/Button";
 import { ManagerAvatar } from "@/components/ui/ManagerAvatar";
 import { Panel } from "@/components/ui/Panel";
 import { managerLabel } from "@/lib/league/managers";
+import { seatStatus, type SeatStatus } from "@/lib/league/seat-status";
 import type { League } from "@/lib/types";
 import { CopyLink } from "./CopyLink";
 import { sendJson } from "./send-json";
+
+const STATUS_LABELS: Record<SeatStatus, string> = {
+  commissioner: "Commissioner",
+  open: "Open seat",
+  rejoining: "Waiting to rejoin",
+  no_account: "No account connected. Reset the seat to get a rejoin link.",
+  joined: "Joined",
+};
 
 /** Commissioner controls: the league invite and seat resets. */
 export function SeatsPanel({
   league,
   invitePath,
   seatInvitePaths,
+  connectedSeats,
 }: {
   league: Pick<League, "id" | "managers" | "commissionerId">;
   invitePath: string | null;
   seatInvitePaths: Readonly<Record<string, string>>;
+  /** Manager ids of the seats an account holds. */
+  connectedSeats: readonly string[];
 }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -63,15 +75,12 @@ export function SeatsPanel({
 
       <ul className="flex flex-col divide-y divide-ink-700 rounded-lg border border-ink-700">
         {league.managers.map((manager) => {
-          const isCommissioner = manager.id === league.commissionerId;
           const rejoinPath = seatInvitePaths[manager.id];
-          const status = isCommissioner
-            ? "Commissioner"
-            : manager.displayName === null
-              ? "Open seat"
-              : rejoinPath
-                ? "Waiting to rejoin"
-                : "Joined";
+          const status = seatStatus(manager, {
+            commissionerId: league.commissionerId,
+            connected: connectedSeats,
+            rejoining: Object.keys(seatInvitePaths),
+          });
           return (
             <li key={manager.id} className="flex flex-col gap-3 px-3 py-3 sm:px-4">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -79,12 +88,12 @@ export function SeatsPanel({
                   <ManagerAvatar manager={manager} />
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{managerLabel(manager)}</p>
-                    <p className="text-xs text-fog-400">{status}</p>
+                    <p className={`text-xs ${status === "no_account" ? "text-negative" : "text-fog-400"}`}>{STATUS_LABELS[status]}</p>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {rejoinPath && <CopyLink path={rejoinPath} label="Rejoin link" compact />}
-                  {!isCommissioner && manager.displayName !== null && confirmingReset !== manager.id && (
+                  {status !== "commissioner" && status !== "open" && confirmingReset !== manager.id && (
                     <Button variant="ghost" size="sm" disabled={pending} onClick={() => setConfirmingReset(manager.id)}>
                       Reset seat
                     </Button>

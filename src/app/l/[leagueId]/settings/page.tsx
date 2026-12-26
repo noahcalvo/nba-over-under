@@ -6,7 +6,7 @@ import { SeatsPanel } from "@/components/access/SeatsPanel";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { Panel } from "@/components/ui/Panel";
 import { getAccount } from "@/server/account";
-import { getLeagueAccess } from "@/server/access";
+import { getConnectedSeats, getLeagueAccess } from "@/server/access";
 import { getLeagueOrNotFound } from "@/server/league";
 import { getViewerId } from "@/server/session";
 
@@ -88,10 +88,15 @@ async function SettingsBody({ params }: { params: Params }) {
     );
   }
   if (viewerId !== league.commissionerId) return accountPanel;
-  const access = await getLeagueAccess(league, viewerId);
+  const [access, connectedSeats] = await Promise.all([getLeagueAccess(league, viewerId), getConnectedSeats(league.id)]);
   return (
     <>
-      <SeatsPanel league={league} invitePath={access.invitePath} seatInvitePaths={access.seatInvitePaths} />
+      <SeatsPanel
+        league={league}
+        invitePath={access.invitePath}
+        seatInvitePaths={access.seatInvitePaths}
+        connectedSeats={connectedSeats}
+      />
       {accountPanel}
       <DeleteLeaguePanel league={league} />
     </>

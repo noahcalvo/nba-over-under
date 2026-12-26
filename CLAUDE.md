@@ -285,6 +285,8 @@ Next API.
   (`legacySeatIn`), it links to `/account` instead of the claim form, so the seat moves first. Opening a link
   never changes anything; only the claim POST does. A seat reset unbinds the account and every legacy session from the seat,
   revokes its personal link and invite, and issues a new seat invite: the recovery for a manager who lost their Google account.
+  Settings marks a named seat that no account holds "No account connected" (`seatStatus`): its manager can open the
+  public league page but `/` and the league lists don't show the league.
 
 ## UI conventions
 - Dark theme only. Use tokens (`bg-ink-850`, `text-fog-400`, `text-accent`, `bg-under-deep`, …), not raw hex — team

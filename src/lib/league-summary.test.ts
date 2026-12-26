@@ -119,7 +119,7 @@ describe("gotAway", () => {
     expect(read(league([["m1", "H", "OVER"]]), [H, E])).toEqual({ status: "scored", sides: [] });
   });
 
-  it("waits like Draft IQ", () => {
+  it("waits like League IQ", () => {
     expect(read(league([], { status: "not_started" }), [H])).toEqual({ status: "pending", reason: "draft" });
   });
 });

@@ -63,7 +63,7 @@ function DraftIqCard({ iq }: { iq: DraftIq }) {
   return (
     <StatCard
       icon={<GraduationCap className="size-8" />}
-      label="League Draft IQ"
+      label="League IQ"
       value={scored ? `${iq.tier} tier` : "—"}
       sub={
         scored ? (

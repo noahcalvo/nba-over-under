@@ -1,6 +1,6 @@
 export type DraftTier = "S" | "A" | "B" | "C" | "D" | "F";
 
-/** The Overview's League Draft IQ tile: the tier for the points a league's undrafted sides add up to. Lower is better. */
+/** The Overview's League IQ tile: the tier for the points a league's undrafted sides add up to. Lower is better. */
 export const DRAFT_IQ: { tiers: ReadonlyArray<{ tier: DraftTier; atMost: number }>; middle: DraftTier; bottom: { tier: DraftTier; atLeast: number } } = {
   /** Best first: the first tier whose `atMost` the total doesn't exceed. */
   tiers: [

@@ -10,11 +10,14 @@ export function gamesPlayed(record: RecordLike): number {
   return record.wins + record.losses;
 }
 
-/** Wins ÷ games played × season length. Null when no games have been played. */
+/**
+ * Wins ÷ games played × season length. Null when no games have been played. Multiplied first, so a whole pace comes out
+ * whole (46 ÷ 82 × 82 is 46.00000000000001) and a push is seen as one.
+ */
 export function projectWins(record: RecordLike, config: ScoringConfig = SCORING): number | null {
   const played = gamesPlayed(record);
   if (played === 0) return null;
-  return (record.wins / played) * config.seasonGames;
+  return (record.wins * config.seasonGames) / played;
 }
 
 /** A pick settles once its team has completed the regular season. */

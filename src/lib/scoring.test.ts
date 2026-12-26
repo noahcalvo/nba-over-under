@@ -45,6 +45,14 @@ describe("projectWins", () => {
   it("uses the configured season length", () => {
     expect(projectWins({ wins: 10, losses: 10 }, { ...SCORING, seasonGames: 72 })).toBe(36);
   });
+
+  it("is exactly the wins once the season is over, so a push stays a push", () => {
+    for (let wins = 0; wins <= 82; wins += 1) expect(projectWins({ wins, losses: 82 - wins })).toBe(wins);
+    expect(evaluateCall("OVER", team({ line: 46, wins: 46, losses: 36 }), "projected")).toMatchObject({
+      push: true,
+      points: 0,
+    });
+  });
 });
 
 describe("isSettled", () => {

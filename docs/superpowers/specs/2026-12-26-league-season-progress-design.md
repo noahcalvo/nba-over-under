@@ -9,9 +9,12 @@ moved over the season, day by day and week by week, so the standings have a stor
 
 ## What people see
 
-- A full-width "Season progress" panel on the league Overview, below the picks and standings, styled like the team page's.
-- One line per manager in their avatar's color family. The manager selected in the standings is bold, the others thinner.
-  Each line ends in its manager's initials (M1, …), so color is never the only cue.
+- A "Season progress" panel on the league Overview, styled like the team page's: under the picks, in their column, on wide
+  screens (it grows to the side column's height), and after the side panels below that.
+- One line per manager in their favorite team's color, or a seat color without one. Lines that would look alike take another
+  of the team's colors, then a dash pattern. The manager selected in the standings is bold, the others thinner.
+  Each line ends in the team's logo (or the manager's initials) and, where there is room, the manager's name, so color is
+  never the only cue.
 - "Last 2 weeks": one point per calendar day. "Full season": one point per week (each Sunday), plus the first and latest day.
 - Hover, tap or arrow keys pick a date; a tooltip ranks every manager's points on it. A legend names every line.
 

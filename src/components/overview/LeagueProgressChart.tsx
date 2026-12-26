@@ -2,22 +2,27 @@
 
 import { useState, type KeyboardEvent } from "react";
 import { linePath, useSize } from "@/components/ui/chart";
-import { SEAT_DOT, SEAT_LINE, seatColor } from "@/components/ui/seat-colors";
 import { pointsAxis } from "@/lib/chart-window";
 import { formatGameDayShort, formatMonthDay, formatSigned } from "@/lib/format";
-import { managerInitials, managerLabel } from "@/lib/league/managers";
+import { managerLabel } from "@/lib/league/managers";
 import { spacedTicks, spreadLabels } from "@/lib/league-progress/labels";
+import type { LineStyle } from "@/lib/league-progress/line-styles";
 import type { ProgressPoint } from "@/lib/league-progress/progress";
 import { progressSummary, rankByTotal } from "@/lib/league-progress/ranking";
 import { daysBetween } from "@/lib/nba-schedule/game-day";
 import type { Manager } from "@/lib/types";
-import { SeatSwatch } from "./SeatSwatch";
+import { LineSwatch, ManagerMark } from "./ManagerLine";
 
-const MARGIN = { top: 10, right: 40, bottom: 26, left: 38 };
+const MARGIN = { top: 12, bottom: 26, left: 38 };
+/** Right of the plot: each line's mark, and its manager's name from this chart width up. */
+const NAMES_FROM = 560;
+const RIGHT = { marks: 38, names: 150 };
 const DATE_TICK_GAP = 64;
 /** Half the width of a date label such as "Dec 13". */
 const DATE_HALF_WIDTH = 24;
-const END_LABEL_GAP = 13;
+/** From a line's end to its mark. */
+const MARK_OFFSET = 12;
+const MARK_SIZE = 22;
 /** An end label moved further than this from its line's end gets a leader line. */
 const LEADER_AFTER = 6;
 /** The tooltip's width (w-48). */
@@ -29,16 +34,20 @@ const TOOLTIP_OFFSET = 12;
 export function LeagueProgressChart({
   points,
   managers,
+  lines,
   selectedId,
 }: {
   points: ProgressPoint[];
   managers: Manager[];
+  lines: Readonly<Record<string, LineStyle>>;
   selectedId: string;
 }) {
   const [containerRef, { width, height }] = useSize<HTMLDivElement>();
   const [activeDay, setActiveDay] = useState<string | null>(null);
 
-  const plotWidth = Math.max(0, width - MARGIN.left - MARGIN.right);
+  const showNames = width >= NAMES_FROM;
+  const right = showNames ? RIGHT.names : RIGHT.marks;
+  const plotWidth = Math.max(0, width - MARGIN.left - right);
   const plotHeight = height - MARGIN.top - MARGIN.bottom;
   const plotRight = MARGIN.left + plotWidth;
   const bottom = MARGIN.top + plotHeight;
@@ -63,7 +72,10 @@ export function LeagueProgressChart({
   // The selected manager is drawn last, on top.
   const drawn = [...managers].sort((a, b) => Number(a.id === selectedId) - Number(b.id === selectedId));
   const ends = drawn.map((manager) => y(points[last]!.totals[manager.id]!));
-  const labelYs = spreadLabels(ends, END_LABEL_GAP, MARGIN.top, bottom);
+  // Marks shrink rather than overlap when many managers share a short chart.
+  const markGap = Math.min(MARK_SIZE + 2, plotHeight / Math.max(1, managers.length - 1));
+  const markSize = Math.min(MARK_SIZE, markGap);
+  const labelYs = spreadLabels(ends, markGap, MARGIN.top, bottom);
 
   function onKeyDown(event: KeyboardEvent<SVGSVGElement>) {
     if (event.key === "Escape") return setActiveDay(null);
@@ -75,7 +87,7 @@ export function LeagueProgressChart({
   }
 
   return (
-    <div ref={containerRef} className="relative mt-4 h-[280px] w-full sm:h-[340px]">
+    <div ref={containerRef} className="relative mt-4 min-h-[280px] w-full flex-1">
       {width > 0 && height > 0 && (
         <svg
           width={width}
@@ -87,7 +99,7 @@ export function LeagueProgressChart({
           onFocus={() => setActiveDay((day) => day ?? points[last]!.day)}
           onBlur={() => setActiveDay(null)}
           onPointerLeave={(event) => event.pointerType === "mouse" && setActiveDay(null)}
-          className="block touch-pan-y outline-none focus-visible:outline-2 focus-visible:outline-accent"
+          className="absolute inset-0 block touch-pan-y outline-none focus-visible:outline-2 focus-visible:outline-accent"
         >
           {axis.ticks.map((tick) => (
             <g key={tick}>
@@ -128,16 +140,17 @@ export function LeagueProgressChart({
             const line = points.map((point, i): [number, number] => [xs[i]!, y(point.totals[manager.id]!)]);
             const dots = activeIndex === null || activeIndex === last ? [last] : [activeIndex, last];
             const labelY = labelYs[order]!;
+            const { color, dash } = lines[manager.id]!;
             return (
               <g key={manager.id}>
                 {line.length > 1 && (
                   <path
                     d={linePath(line)}
                     fill="none"
-                    strokeWidth={selected ? 3.5 : 2}
-                    strokeOpacity={selected ? 1 : 0.75}
+                    stroke={color}
+                    strokeWidth={selected ? 4 : 2}
+                    strokeDasharray={dash ?? undefined}
                     strokeLinejoin="round"
-                    className={seatColor(SEAT_LINE, manager)}
                   />
                 )}
                 {dots.map((i) => (
@@ -147,41 +160,32 @@ export function LeagueProgressChart({
                     cy={line[i]![1]}
                     r={selected ? 5 : 3.5}
                     strokeWidth={1.5}
-                    className={`${seatColor(SEAT_DOT, manager)} stroke-ink-850`}
+                    fill={color}
+                    className="stroke-ink-850"
                   />
                 ))}
                 {Math.abs(labelY - ends[order]!) > LEADER_AFTER && (
                   <line
                     x1={xs[last]! + 3}
                     y1={ends[order]}
-                    x2={xs[last]! + 9}
+                    x2={xs[last]! + MARK_OFFSET - 1}
                     y2={labelY}
-                    className={seatColor(SEAT_LINE, manager)}
+                    stroke={color}
                   />
                 )}
-                <text
-                  x={xs[last]! + 10}
-                  y={labelY}
-                  dy="0.32em"
-                  fontSize={11}
-                  fontWeight={selected ? 700 : 400}
-                  className={selected ? "fill-fog-50" : "fill-fog-300"}
-                >
-                  {managerInitials(manager)}
-                </text>
               </g>
             );
           })}
 
           {points.map((point, i) => {
             const left = i === 0 ? MARGIN.left : (xs[i - 1]! + xs[i]!) / 2;
-            const right = i === last ? plotRight : (xs[i]! + xs[i + 1]!) / 2;
+            const end = i === last ? plotRight : (xs[i]! + xs[i + 1]!) / 2;
             return (
               <rect
                 key={point.day}
                 x={left}
                 y={MARGIN.top}
-                width={Math.max(0, right - left)}
+                width={Math.max(0, end - left)}
                 height={plotHeight}
                 fill="transparent"
                 onPointerEnter={() => setActiveDay(point.day)}
@@ -191,10 +195,28 @@ export function LeagueProgressChart({
           })}
         </svg>
       )}
+      {width > 0 &&
+        height > 0 &&
+        drawn.map((manager, order) => (
+          <div
+            key={manager.id}
+            aria-hidden
+            className="pointer-events-none absolute flex -translate-y-1/2 items-center gap-1.5 text-xs"
+            style={{ left: xs[last]! + MARK_OFFSET, top: labelYs[order] }}
+          >
+            <ManagerMark manager={manager} line={lines[manager.id]!} size={markSize} />
+            {showNames && (
+              <span className={`w-28 truncate ${manager.id === selectedId ? "font-bold text-fog-50" : "text-fog-300"}`}>
+                {managerLabel(manager)}
+              </span>
+            )}
+          </div>
+        ))}
       {active && width > 0 && height > 0 && (
         <Tooltip
           point={active}
           managers={managers}
+          lines={lines}
           selectedId={selectedId}
           left={Math.min(Math.max(tooltipLeft, 0), width - TOOLTIP_WIDTH)}
         />
@@ -206,11 +228,13 @@ export function LeagueProgressChart({
 function Tooltip({
   point,
   managers,
+  lines,
   selectedId,
   left,
 }: {
   point: ProgressPoint;
   managers: Manager[];
+  lines: Readonly<Record<string, LineStyle>>;
   selectedId: string;
   left: number;
 }) {
@@ -225,7 +249,7 @@ function Tooltip({
       <ol className={`mt-1 ${managers.length > 6 ? "text-xs" : ""}`}>
         {rankByTotal(managers, point.totals).map(({ manager, total }) => (
           <li key={manager.id} className="flex items-center gap-2">
-            <SeatSwatch manager={manager} />
+            <LineSwatch line={lines[manager.id]!} />
             <span className={`min-w-0 flex-1 truncate ${manager.id === selectedId ? "text-fog-50" : "text-fog-300"}`}>
               {managerLabel(manager)}
             </span>

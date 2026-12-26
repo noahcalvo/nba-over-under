@@ -4,14 +4,16 @@ import { CircleAlert } from "lucide-react";
 import { Suspense, use, useState } from "react";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { formatSigned } from "@/lib/format";
-import { managerInitials, managerLabel } from "@/lib/league/managers";
-import type { LeagueProgress, ProgressStatus } from "@/lib/league-progress/progress";
+import { managerLabel } from "@/lib/league/managers";
+import type { LineStyle } from "@/lib/league-progress/line-styles";
+import type { ProgressStatus } from "@/lib/league-progress/progress";
 import { rankByTotal } from "@/lib/league-progress/ranking";
+import type { LeagueProgressRead } from "@/lib/league-progress/types";
 import type { Manager } from "@/lib/types";
 import { LeagueProgressChart } from "./LeagueProgressChart";
-import { SeatSwatch } from "./SeatSwatch";
+import { LineSwatch, ManagerMark } from "./ManagerLine";
 
-const SECTION_CLASS = "flex min-w-0 flex-col rounded-xl border border-ink-700 bg-ink-850/90 p-5 sm:p-6";
+const SECTION_CLASS = "flex h-full min-w-0 flex-col rounded-xl border border-ink-700 bg-ink-850/90 p-5 sm:p-6";
 
 type Range = "recent" | "season";
 
@@ -28,7 +30,7 @@ const EMPTY_MESSAGES: Record<Exclude<ProgressStatus, "ready">, string> = {
 
 interface Props {
   /** Never rejects: `readLeagueProgress` reports a failed read as null. */
-  progress: Promise<LeagueProgress | null>;
+  progress: Promise<LeagueProgressRead | null>;
   managers: Manager[];
   selectedId: string;
 }
@@ -60,13 +62,15 @@ function Skeleton() {
         </div>
         <div className="h-10 w-48 animate-pulse rounded-lg bg-ink-800" />
       </div>
-      <div className="mt-4 h-[280px] w-full animate-pulse rounded-lg bg-ink-900/60 sm:h-[340px]" />
+      <div className="mt-4 min-h-[280px] w-full flex-1 animate-pulse rounded-lg bg-ink-900/60" />
     </section>
   );
 }
 
 function LeagueProgressSection({ progress: progressPromise, managers, selectedId }: Props) {
-  const progress = use(progressPromise);
+  const read = use(progressPromise);
+  const progress = read?.progress ?? null;
+  const lines = read?.lines ?? {};
   const [range, setRange] = useState<Range>("recent");
   const ready = progress?.status === "ready";
   const points = progress ? (range === "recent" ? progress.daily : progress.weekly) : [];
@@ -101,8 +105,8 @@ function LeagueProgressSection({ progress: progressPromise, managers, selectedId
         <p className="mt-6 py-12 text-center text-fog-300">{EMPTY_MESSAGES[progress.status]}</p>
       ) : (
         <>
-          <LeagueProgressChart key={range} points={points} managers={managers} selectedId={selectedId} />
-          <Legend totals={points.at(-1)!.totals} managers={managers} selectedId={selectedId} />
+          <LeagueProgressChart key={range} points={points} managers={managers} lines={lines} selectedId={selectedId} />
+          <Legend totals={points.at(-1)!.totals} managers={managers} lines={lines} selectedId={selectedId} />
           {progress.behind && (
             <p className="mt-3 text-sm text-fog-400">
               Some game results haven&apos;t loaded yet, so recent days may be missing. The latest point still matches the
@@ -118,10 +122,12 @@ function LeagueProgressSection({ progress: progressPromise, managers, selectedId
 function Legend({
   totals,
   managers,
+  lines,
   selectedId,
 }: {
   totals: Readonly<Record<string, number>>;
   managers: Manager[];
+  lines: Readonly<Record<string, LineStyle>>;
   selectedId: string;
 }) {
   return (
@@ -131,9 +137,8 @@ function Legend({
           key={manager.id}
           className={`flex max-w-full min-w-0 items-center gap-2 ${manager.id === selectedId ? "font-semibold" : ""}`}
         >
-          <SeatSwatch manager={manager} />
-          {/* An unnamed seat's label already says its number. */}
-          {manager.displayName !== null && <span className="text-fog-300">{managerInitials(manager)}</span>}
+          <LineSwatch line={lines[manager.id]!} />
+          <ManagerMark manager={manager} line={lines[manager.id]!} size={20} />
           <span className="max-w-48 truncate">{managerLabel(manager)}</span>
           <span className="tabular-nums">{formatSigned(total)}</span>
         </li>

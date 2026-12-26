@@ -14,6 +14,13 @@ export function managerInitials(manager: Pick<Manager, "id" | "seat">): string {
   return `M${managerNumber(manager)}`;
 }
 
+/** The first letters of the label's first and last words, a number kept whole: "NG" for "Noah tha God", "M12" for "Manager 12". */
+export function labelInitials(manager: Pick<Manager, "id" | "seat" | "displayName">): string {
+  const words = managerLabel(manager).trim().split(/\s+/);
+  const letters = words.length > 1 ? [words[0]!, words.at(-1)!] : words;
+  return letters.map((word) => (/^\d{1,2}$/.test(word) ? word : ([...word][0] ?? ""))).join("").toUpperCase();
+}
+
 export function findManager(managers: readonly Manager[], id: string | null | undefined): Manager | undefined {
   return id ? managers.find((manager) => manager.id === id) : undefined;
 }

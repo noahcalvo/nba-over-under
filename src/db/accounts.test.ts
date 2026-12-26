@@ -4,6 +4,7 @@ import { buildDemoLeague } from "@/data/demo-league";
 import {
   bindUserSeat,
   listConnectedSeats,
+  listSeatFavoriteTeams,
   listUserLeagues,
   loadUserSeats,
   seatHolder,
@@ -131,5 +132,15 @@ describe("favorite team", () => {
     await setFavoriteTeam(db, u1, null);
     expect(await favoriteTeam(u1)).toBeNull();
     expect(await favoriteTeam(u2)).toBe("BOS");
+  });
+
+  it("lists the chosen teams of one league's seats", async () => {
+    await createLeague("lg0002", "Second");
+    await bindUserSeat(db, u1, "lg0001", "m1");
+    await bindUserSeat(db, u2, "lg0001", "m3");
+    await bindUserSeat(db, u2, "lg0002", "m2");
+    await setFavoriteTeam(db, u2, "BOS");
+    expect(await listSeatFavoriteTeams(db, "lg0001")).toEqual({ m3: "BOS" });
+    expect(await listSeatFavoriteTeams(db, "lg0002")).toEqual({ m2: "BOS" });
   });
 });

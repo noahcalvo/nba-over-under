@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { canRefreshRecords } from "@/lib/league/permissions";
 import { findManager } from "@/lib/league/managers";
 import { indexTeams } from "@/lib/lines";
-import type { LeagueProgress } from "@/lib/league-progress/progress";
+import type { LeagueProgressRead } from "@/lib/league-progress/types";
 import type { Basis } from "@/lib/scoring";
 import { closestCalls, computeStandings } from "@/lib/standings";
 import type { RecordStatus } from "@/lib/records/types";
@@ -37,7 +37,7 @@ export function LeagueOverview({
   /** A pick to name for a guided tour (its row and team link). */
   highlightPick?: number;
   /** The season-progress chart's points; no panel without it (the guided demo's games have no dates). */
-  progress?: Promise<LeagueProgress | null>;
+  progress?: Promise<LeagueProgressRead | null>;
 }) {
   const teamsById = useMemo(() => indexTeams(teams), [teams]);
   const projected = useMemo(() => computeStandings(league, teamsById, "projected"), [league, teamsById]);
@@ -60,7 +60,10 @@ export function LeagueOverview({
       {records && (
         <RecordsStatus leagueId={league.id} status={records} canRefresh={canRefreshRecords(league, viewerId)} />
       )}
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(300px,360px)]">
+      {/* On wide screens the chart sits under the picks and grows to the side column's height; below that it comes last. */}
+      <div
+        className={`grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(300px,360px)] ${progress ? "xl:grid-rows-[auto_1fr]" : ""}`}
+      >
         <PicksPanel
           leagueId={league.id}
           managers={league.managers}
@@ -74,7 +77,7 @@ export function LeagueOverview({
           draftComplete={league.draft.status === "complete"}
           highlightPick={highlightPick}
         />
-        <div className="flex min-w-0 flex-col gap-6">
+        <div className={`flex min-w-0 flex-col gap-6 ${progress ? "xl:row-span-2" : ""}`}>
           <StandingsPanel
             standings={standings}
             managers={league.managers}
@@ -85,8 +88,12 @@ export function LeagueOverview({
           <SeasonAwardsPanel awards={standings.awards} managers={league.managers} viewerId={viewerId} />
           <FadesPanel row={row} managers={league.managers} />
         </div>
+        {progress && (
+          <div className="min-w-0 xl:col-start-1 xl:row-start-2">
+            <LeagueProgressPanel progress={progress} managers={league.managers} selectedId={row.managerId} />
+          </div>
+        )}
       </div>
-      {progress && <LeagueProgressPanel progress={progress} managers={league.managers} selectedId={row.managerId} />}
       <SummaryStats row={row} standings={standings} isViewer={row.managerId === viewerId} />
       {standings.basis === "projected" && <ClosestCalls calls={closestCalls(row)} />}
     </div>

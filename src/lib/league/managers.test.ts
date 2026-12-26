@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findManager, managerInitials, managerLabel, managerNumber, openSeats } from "@/lib/league/managers";
+import { findManager, labelInitials, managerInitials, managerLabel, managerNumber, openSeats } from "@/lib/league/managers";
 import type { Manager } from "@/lib/types";
 
 const MANAGERS: Manager[] = [
@@ -42,5 +42,17 @@ describe("findManager and openSeats", () => {
 
   it("lists only unclaimed seats", () => {
     expect(openSeats(MANAGERS).map((m) => m.id)).toEqual(["m3", "m4"]);
+  });
+});
+
+describe("labelInitials", () => {
+  it("takes the first letters of the first and last word", () => {
+    const initials = (displayName: string | null) => labelInitials({ id: "m4", seat: 3, displayName });
+    expect(initials("Noah tha God")).toBe("NG");
+    expect(initials("chambo")).toBe("C");
+    expect(initials(" W ")).toBe("W");
+    expect(initials(null)).toBe("M4");
+    expect(initials("🏀 Fan")).toBe("🏀F");
+    expect(labelInitials({ id: "m12", seat: 11, displayName: null })).toBe("M12");
   });
 });

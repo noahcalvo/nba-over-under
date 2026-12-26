@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull } from "drizzle-orm";
 import type { Db, Tx } from "./client";
 import { leagues, managers, userSeats, users } from "./schema";
 import type { SeatedLeague } from "./leagues";
@@ -71,6 +71,16 @@ export async function listUserLeagues(db: Db, userId: string): Promise<SeatedLea
     ...league,
     manager: { id: managerId, seat, displayName },
   }));
+}
+
+/** managerId → favorite team, for a league's seats whose account has chosen one. */
+export async function listSeatFavoriteTeams(db: Db, leagueId: string): Promise<Record<string, TeamId>> {
+  const rows = await db
+    .select({ managerId: userSeats.managerId, teamId: users.favoriteTeam })
+    .from(userSeats)
+    .innerJoin(users, eq(users.id, userSeats.userId))
+    .where(and(eq(userSeats.leagueId, leagueId), isNotNull(users.favoriteTeam)));
+  return Object.fromEntries(rows.map((row) => [row.managerId, row.teamId!]));
 }
 
 /** Sets or clears (null) this account's favorite team. The caller checks the id. */

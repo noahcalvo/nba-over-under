@@ -41,7 +41,7 @@ Next API.
   11 rounds), `LEAGUE_LIMITS` (2–12 managers, rounds up to ⌊60 ÷ managers⌋), `SEASON` (demo season label and the previous season shown as "wins"),
   `LINES` (book, drafted season, feed cache timings), `RECORDS` (records source, refresh cooldown, fetch timeout, game-log cache timings), `DRAFT_POLL_INTERVAL_MS`, `ACCESS` (session and invite lifetimes),
   `TUTORIAL`, `TUTORIAL_SEASON` and `TOUR` (`tour.ts`: guided demo size and pacing, simulated season, overlay spacing),
-  `LEAGUE_PROGRESS` (`league-progress.ts`: days in the Overview chart's daily view),
+  `LEAGUE_PROGRESS` (`league-progress.ts`: days in the Overview chart's daily view, line contrast and color distance),
   `CHALLENGE` (`challenge.ts`: season and season year, lock minutes before tip-off, schedule check interval, name length, tie tolerance),
   `NBA_SCHEDULE` (`schedule.ts`: schedule season, source, fetch timeout, Central time zone and label, schedule/summary cache and retry timings, form games and hot/cold thresholds, date strip length).
 - `src/lib/` — pure TypeScript (no React, no `next/*`, no `server-only`), unit tested. Scoring, standings, season awards
@@ -49,7 +49,7 @@ Next API.
   decision), tokens and link rules (`access/`; `legacy.ts` the legacy seat decision and guards, `next-path.ts` `safeNextPath` / `signInHref`), lines (`lines.ts`), team records (`records/`: ESPN parsing and checks),
   game logs (`game-log/`: ESPN schedule parsing, cumulative wins and pace, chart model, per-team cache), chart window
   and Y axis (`chart-window.ts`), league season progress (`league-progress/`: stored results, points over time, label
-  placement, ranking), team page decisions (`team-detail.ts`: ownership, pick and fade statuses, latest
+  placement, ranking, line styles), team page decisions (`team-detail.ts`: ownership, pick and fade statuses, latest
   market line), feed errors (`feed-error.ts`), league size rules (`league/config.ts`), draft order
   (`league/draft-order.ts`), scripted test drafts (`draft-scenarios.ts`, tests only), environment checks (`env.ts`),
   seeded randomness (`random.ts`), the 30/30 Challenge (`challenge/`: save parsing and reference rebasing `picks.ts`, line
@@ -302,8 +302,9 @@ Next API.
 - Color roles: `accent` highlighted text, icons, focus and selection; `brand` / `brand-strong` / `brand-ink` filled
   controls with a label; `highlight` / `highlight-soft` highlighted rows and badges; `link` links. A good result is
   `Badge tone="positive"`, never `accent`; text on a filled Over button is `over-ink`.
-- Chart lines per manager use `seat-line-1`…`12` (the seat colors, brighter; classes in `src/components/ui/seat-colors.ts`),
-  never themed.
+- Season progress lines (`lineStyles`, `src/lib/league-progress/line-styles.ts`, computed on the server): the manager's
+  favorite team's color, ending in its logo; look-alikes take another of the team's colors, then a dash pattern. No team: a
+  seat color and initials. The same for every viewer, so a manager's favorite team shows to anyone who can open the league.
 - Format numbers at the edge with `src/lib/format.ts` (one decimal, U+2212 minus, en-dash records). Compare unrounded.
 - Rosters page: points, totals and pace show two decimals (lines stay one); a pick whose team has not played is
   projected at 0 points (`projectedPoints` in `src/lib/rosters.ts`). The overview keeps "Not available".
@@ -322,7 +323,7 @@ Next API.
 
 ## Favorite team themes
 Spec `docs/superpowers/specs/2026-12-25-team-themes-design.md`. A signed-in account's team sets the colors, title face,
-logo mark and pattern band for that viewer only; with none, the default look and no pattern, mark or theme font
+logo mark and pattern band for that viewer only (everyone sees it on the league's season progress lines); with none, the default look and no pattern, mark or theme font
 (except `/account`).
 - Themed: `ink-*`, `fog-*`, the roles above and `thumb`. A team's CSS block holds only its own values (`ink-950`, accent,
   brand colors, highlights, `--theme-tint`, font, pattern, mark); the rest of the ramp, the fog, `thumb` and `link` come

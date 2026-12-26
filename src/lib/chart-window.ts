@@ -77,3 +77,16 @@ export function yAxis(values: readonly number[], mode: ChartMode): YAxis {
   const max = min + span;
   return { min, max, ticks: ticksFor(min, max, niceStep(span / 5)) };
 }
+
+/** Y range for point totals, which can be negative: centred on the values, rounded outwards to whole steps. */
+export function pointsAxis(values: readonly number[]): YAxis {
+  const low = values.length ? Math.min(...values) : 0;
+  const high = values.length ? Math.max(...values) : 0;
+  const span = Math.max(high - low, MIN_AXIS_SPAN);
+  const middle = (low + high) / 2;
+  const step = niceStep(span / 5);
+  // The 1e-9 absorbs float noise; `|| 0` turns -0 into 0.
+  const min = Math.floor((middle - span / 2) / step + 1e-9) * step || 0;
+  const max = Math.ceil((middle + span / 2) / step - 1e-9) * step || 0;
+  return { min, max, ticks: ticksFor(min, max, step) };
+}

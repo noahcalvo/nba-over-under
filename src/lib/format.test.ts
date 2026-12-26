@@ -4,6 +4,7 @@ import {
   formatGameDate,
   formatGameDayLong,
   formatGameDayShort,
+  formatMonthDay,
   formatNumber,
   formatOrdinal,
   formatRecord,
@@ -110,6 +111,12 @@ describe("formatTimeCT", () => {
 describe("formatGameDayShort", () => {
   it("shows the weekday, month and day", () => {
     expect(formatGameDayShort("2026-10-21")).toBe("Wed, Oct 21");
+  });
+});
+
+describe("formatMonthDay", () => {
+  it("shows the month and day", () => {
+    expect(formatMonthDay("2026-12-13")).toBe("Dec 13");
   });
 });
 

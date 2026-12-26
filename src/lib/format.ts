@@ -121,6 +121,12 @@ export function formatGameDayShort(day: string): string {
   return `${part.weekday}, ${part.month} ${part.day}`;
 }
 
+/** "Dec 13": a game day (`YYYY-MM-DD`) without its weekday or year. */
+export function formatMonthDay(day: string): string {
+  const part = partsOf(GAME_DAY_SHORT, day);
+  return `${part.month} ${part.day}`;
+}
+
 /** "Wednesday, Oct 21, 2026": a game day (`YYYY-MM-DD`) with its weekday and year. */
 export function formatGameDayLong(day: string): string {
   const part = partsOf(GAME_DAY_LONG, day);

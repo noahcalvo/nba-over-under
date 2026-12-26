@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chartWindow, windowSubtitle, yAxis } from "@/lib/chart-window";
+import { chartWindow, pointsAxis, windowSubtitle, yAxis } from "@/lib/chart-window";
 
 describe("chartWindow", () => {
   it("shows the last 8 completed games and the next 2", () => {
@@ -72,5 +72,25 @@ describe("yAxis (Full season)", () => {
 
   it("has a default range with no wins yet", () => {
     expect(yAxis([0], "full")).toEqual({ min: 0, max: 10, ticks: [0, 2, 4, 6, 8, 10] });
+  });
+});
+
+describe("pointsAxis", () => {
+  it("rounds outwards to readable ticks, below zero too", () => {
+    expect(pointsAxis([-3.2, 7.9])).toEqual({ min: -5, max: 10, ticks: [-5, 0, 5, 10] });
+  });
+
+  it("keeps a 4-point minimum span when the values are equal", () => {
+    expect(pointsAxis([2, 2])).toEqual({ min: 0, max: 4, ticks: [0, 1, 2, 3, 4] });
+  });
+
+  it("centres on zero with no values", () => {
+    expect(pointsAxis([])).toEqual({ min: -2, max: 2, ticks: [-2, -1, 0, 1, 2] });
+  });
+
+  it("never returns a negative zero", () => {
+    const axis = pointsAxis([-0.5, 9]);
+    expect(Object.is(pointsAxis([-6, -0.2]).max, 0)).toBe(true);
+    expect(axis.ticks.some((tick) => Object.is(tick, -0))).toBe(false);
   });
 });

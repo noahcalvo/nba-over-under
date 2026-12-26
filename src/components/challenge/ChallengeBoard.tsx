@@ -114,7 +114,7 @@ export function ChallengeBoard({ data }: { data: ChallengeBoardData }) {
 
   const [filter, setFilter] = useState<TeamFilter>("all");
   const [movedOnly, setMovedOnly] = useState(false);
-  const [sort, setSort] = useState<TeamSort>("conference");
+  const [sort, setSort] = useState<TeamSort>("team");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");

@@ -349,7 +349,8 @@ logo mark and pattern band for that viewer only (everyone sees it on the league'
   enforce contrast (also with the mixes unrounded, as browsers compute them), the control outline (`ink-600`,
   `THEME.minEdge`) and highlight distance (rules in `rules.ts`, thresholds in `THEME`, `src/config/theme.ts`; a new tinted
   background of an accent, highlight or meaning color needs listing in `rules.ts`, with the text it sits under, or the scan
-  in `rules.test.ts` fails) and check the patterns and faces. Verify every claim in a `story` against a source.
+  in `rules.test.ts` fails) and check the patterns and faces. A pattern's border stripe starts at its very edge: a plain dark strip outside it
+  looks misaligned beside the other tiles. Verify every claim in a `story` against a source.
 - Sync: the account (`users.favorite_team`, migration `0008_favorite_team`) is the truth; the readable cookie
   `courtline_team` is a display hint an inline head script turns into `<html data-team>` before paint. `ThemeSync` (in
   `AccountSlot`; `AccountThemeSync` on a page that reads the account without one) applies each server reading, newest

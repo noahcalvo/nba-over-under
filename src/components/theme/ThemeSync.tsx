@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect } from "react";
 import type { TeamId } from "@/lib/types";
-import { acceptReading, adoptVisitorTeam, watchRestores } from "./theme-client";
+import { acceptReading, getVisitorTeam, watchRestores } from "./theme-client";
 
 /**
  * Hands the account's team, as the server read it, to the document. Before paint, so a page whose cookie disagreed
@@ -18,7 +18,12 @@ export function ThemeSync({ team, seenAt, signedIn }: { team: TeamId | null; see
   }, [team, seenAt]);
   useEffect(() => {
     // The refresh drops pages the router still holds from before the save.
-    if (signedIn && team === null) void adoptVisitorTeam().then((saved) => saved && router.refresh());
+    if (!signedIn || team || !getVisitorTeam()) return;
+    import("./adopt-visitor")
+      .then(({ adoptVisitorTeam }) => adoptVisitorTeam())
+      .then((saved) => saved && router.refresh())
+      // Not loaded: the cookie stays, for the next page load.
+      .catch(() => {});
   }, [signedIn, team, router]);
   return null;
 }

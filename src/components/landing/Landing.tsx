@@ -47,20 +47,20 @@ export async function Landing() {
   return (
     <>
       <LandingHeader account={<AccountSlot placement="header" />} />
-      <main className="pb-16">
+      <main className="pb-24">
         <LandingView teams={TEAMS} initialTeam={initialTeam} season={{ ...SHOWCASE, lines: LINES, teamLines: TEAM_LINES }} />
-        <section className={`mt-14 lg:mt-22 ${LANDING_WIDTH}`}>
+        <section className={LANDING_WIDTH}>
           <div className="border-t border-ink-700">
             <Way
               title="Start a league"
               text={`${LEAGUE_LIMITS.minManagers} to ${LEAGUE_LIMITS.maxManagers} people. Send one link, everybody claims a seat, and you draft live.`}
             >
-              <SignInLink next="/home" className={`${buttonClasses("primary", "lg")} lg:w-full`}>
+              <SignInLink next="/home" className={`${buttonClasses("primary", "lg")} w-56`}>
                 Sign in with Google
               </SignInLink>
             </Way>
             <Way title="30/30 Challenge" text="No league? One person, all 30 teams, one public leaderboard.">
-              <Link href="/challenge/leaderboard" className={`${buttonClasses("secondary", "lg")} lg:w-full`}>
+              <Link href="/challenge/leaderboard" className={`${buttonClasses("secondary", "lg")} w-56`}>
                 See the leaderboard
               </Link>
             </Way>
@@ -74,10 +74,10 @@ export async function Landing() {
 /** One way in: a row, its text and its link. */
 function Way({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   return (
-    <div className="grid items-center gap-x-12 gap-y-3 border-b border-ink-700 py-6 sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_13rem] lg:py-8">
-      <h2 className="font-title text-4xl font-bold leading-tight lg:text-5xl">{title}</h2>
-      <p className="text-fog-300 sm:col-span-2 sm:row-start-2 lg:col-span-1 lg:col-start-2 lg:row-start-1">{text}</p>
-      <div className="sm:row-start-1 lg:col-start-3">{children}</div>
+    <div className="grid items-center gap-x-8 gap-y-3 border-b border-ink-700 py-8 lg:grid-cols-[1fr_1fr_14rem]">
+      <h2 className="font-title text-4xl font-bold leading-tight sm:text-5xl">{title}</h2>
+      <p className="text-fog-300">{text}</p>
+      {children}
     </div>
   );
 }

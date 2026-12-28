@@ -1,6 +1,5 @@
 // The browser's side of the favorite team theme. One per document, shared by every ThemeSync (a page has several
 // account slots) and the picker, so everything here is safe to run again.
-import { sendJson } from "@/components/access/send-json";
 import { THEME } from "@/config/theme";
 import { teamFromCookie } from "@/lib/themes/boot";
 import { newerReading, type ThemeReading } from "@/lib/themes/sync";
@@ -23,8 +22,6 @@ const probed = new Set<TeamId>();
 const failed = new Set<TeamId>();
 /** The visitor's choice when the browser refused to store it, kept for this page load. */
 let unstored: { team: TeamId | null } | null = null;
-/** A save of the visitor's team is running or has failed: one failed try per document. */
-let adopting = false;
 const visitorListeners = new Set<() => void>();
 
 /** Takes a server's reading of the account: remembers it, writes the cookie, and shows it unless previewing. */
@@ -105,21 +102,6 @@ export function subscribeVisitorTeam(listener: () => void): () => void {
 
 export function dropVisitorTeam(): void {
   if (getVisitorTeam()) chooseVisitorTeam(null);
-}
-
-/**
- * Signed in without a favorite team: saves the visitor's as the account's. True once saved; on failure the visitor
- * cookie stays, for the next page load to try.
- */
-export async function adoptVisitorTeam(): Promise<boolean> {
-  const teamId = getVisitorTeam();
-  if (!teamId || adopting) return false;
-  adopting = true;
-  const result = await sendJson("/api/account/favorite-team", "PUT", { teamId }, { timeoutMs: THEME.saveTimeoutMs });
-  if (!result.ok || typeof result.data.seenAt !== "number") return false;
-  adopting = false;
-  acceptReading({ team: result.data.favoriteTeam as TeamId | null, seenAt: result.data.seenAt });
-  return true;
 }
 
 function writeCookie(key: string, team: TeamId | null, days: number) {

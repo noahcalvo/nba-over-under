@@ -22,7 +22,7 @@ export function SignedInFrame({ account, children }: { account?: ReactNode; chil
   return (
     <TrimmedPage>
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 py-10 sm:py-16">
-        <header className="flex min-h-10 items-center justify-between gap-3">
+        <header className="flex min-h-11 items-center justify-between gap-3">
           <Logo />
           {account}
         </header>

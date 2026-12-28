@@ -11,9 +11,9 @@ const PLACEMENT: Record<TrimPlacement, string> = {
   page: "h-10 bg-left-bottom shrink-0 border-b border-ink-700 lg:h-18",
   tile: "h-10 w-full bg-left-bottom",
   // The landing page: the chosen team's band, then the team tiles, which show the middle of the pattern.
-  hero: "h-24 bg-left-bottom border-b border-ink-700 sm:h-32 lg:h-34",
-  wall: "h-16.5 bg-bottom sm:h-24 lg:h-[clamp(6rem,10.4vw,11rem)]",
-  strip: "h-12 bg-bottom lg:h-21",
+  hero: "h-24 bg-left-bottom border-b border-ink-700 lg:h-34",
+  wall: "h-[17vw] bg-bottom lg:h-[10.4vw]",
+  strip: "h-12 bg-bottom lg:h-18",
 };
 
 /**

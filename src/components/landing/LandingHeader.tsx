@@ -8,7 +8,7 @@ import { LANDING_WIDTH } from "./layout";
 /** The landing page's top row. Without the account it is what shows while the account is read. */
 export function LandingHeader({ account }: { account?: ReactNode }) {
   return (
-    <header className={`flex h-15 items-center justify-between gap-3 sm:h-19 ${LANDING_WIDTH}`}>
+    <header className={`flex h-16 items-center justify-between gap-3 ${LANDING_WIDTH}`}>
       <Logo responsive />
       {account && (
         <div className="flex items-center gap-2">

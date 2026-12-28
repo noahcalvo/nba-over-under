@@ -21,9 +21,9 @@ export interface Showcase {
 export function SeasonSection({ season, team }: { season: Showcase; team: TeamId | null }) {
   const lines = (team && season.teamLines[team]) || season.lines;
   return (
-    <section className={`mt-14 grid gap-x-16 gap-y-6 lg:mt-22 lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] ${LANDING_WIDTH}`}>
+    <section className={`grid gap-x-8 gap-y-5 py-12 sm:py-16 lg:grid-cols-[21rem_1fr] ${LANDING_WIDTH}`}>
       <div>
-        <h2 className="font-title text-4xl font-bold leading-tight lg:text-5xl">Every game moves the standings.</h2>
+        <h2 className="font-title text-4xl font-bold leading-tight sm:text-5xl">Every game moves the standings.</h2>
         <p className="mt-4 text-fog-300">
           A win in January helps whoever has that Over and hurts whoever has the Under. You also get one fade: name a
           rival&rsquo;s pick you think will miss, and collect if you&rsquo;re right.

@@ -46,14 +46,14 @@ export function LandingView({
         <>
           <TeamStage team={team} />
           <section aria-labelledby="another-team" className="mt-6">
-            <div className={`mb-3 flex items-baseline justify-between gap-4 ${LANDING_WIDTH}`}>
+            <div className={`mb-2 flex items-baseline justify-between gap-4 ${LANDING_WIDTH}`}>
               <h2 id="another-team" className="font-title text-xl font-semibold">
                 Try another team
               </h2>
               <button
                 type="button"
                 onClick={(event) => choose(null, event)}
-                className="cursor-pointer py-1 font-semibold text-link underline underline-offset-3 hover:text-fog-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="cursor-pointer py-1 font-semibold text-link underline underline-offset-2 hover:text-fog-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 No team
               </button>
@@ -64,18 +64,18 @@ export function LandingView({
       ) : (
         <>
           <div
-            className={`grid items-end justify-between gap-x-16 gap-y-5 pb-5 pt-5 lg:grid-cols-[auto_minmax(0,27rem)] lg:pb-8 ${LANDING_WIDTH}`}
+            className={`grid items-end justify-between gap-x-8 gap-y-5 py-5 lg:grid-cols-[1fr_27rem] ${LANDING_WIDTH}`}
           >
             <h1
               id={LANDING_TITLE_ID}
               tabIndex={-1}
-              className="font-title text-[clamp(3.5rem,19vw,5.5rem)] font-bold leading-[0.9] tracking-tight outline-none lg:text-[clamp(5.5rem,8.4vw,7.6rem)]"
+              className="font-title text-[clamp(3rem,3.2rem+5vw,7.6rem)] font-bold leading-none tracking-tight outline-none"
             >
               Who&rsquo;s{" "}
               <br />
               your team?
             </h1>
-            <p className="max-w-xl text-fog-300 lg:pb-1 lg:text-lg">
+            <p className="max-w-xl text-fog-300 sm:text-lg">
               Courtline is a season-long NBA league. You and your friends draft the Over or Under on every team&rsquo;s
               win total, then sweat it for 82 games.
             </p>

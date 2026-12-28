@@ -6,7 +6,7 @@ import type { TeamId } from "@/lib/types";
 import type { LandingTeam } from "./layout";
 
 const GRID = {
-  wall: "grid-cols-5 sm:grid-cols-6 lg:grid-cols-10",
+  wall: "grid-cols-5 lg:grid-cols-10",
   strip: "grid-cols-6 sm:grid-cols-10 lg:grid-cols-30",
 } as const;
 
@@ -36,11 +36,11 @@ export function TeamWall({
             aria-pressed={team.id === current}
             title={`${team.city} ${team.name}`}
             onClick={(event) => onChoose(team, event)}
-            className="group relative block w-full cursor-pointer bg-ink-950 text-left text-accent outline-none after:pointer-events-none after:absolute after:inset-0 after:border-fog-50 hover:after:border-2 focus-visible:after:border-4 aria-pressed:after:border-4"
+            className="block w-full cursor-pointer bg-ink-950 text-left text-accent outline-fog-50 -outline-offset-4 hover:outline-4 focus-visible:outline-4 aria-pressed:outline-4"
           >
             <TeamTrim placement={variant} />
             {variant === "wall" ? (
-              <span className="block truncate px-1 py-1.5 font-display text-[min(3.5vw,1.125rem)] leading-5 font-semibold sm:px-2.5 sm:py-2 sm:text-lg sm:leading-none">
+              <span className="block truncate px-1 py-2 font-display text-[min(3.5vw,1.125rem)] font-semibold leading-none sm:px-2">
                 {team.name}
               </span>
             ) : (

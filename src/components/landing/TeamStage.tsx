@@ -57,7 +57,7 @@ export function TeamStage({ team }: { team: LandingTeam }) {
     <>
       <TeamTrim placement="hero" />
       <div className={LANDING_WIDTH}>
-        <section className="grid items-end gap-x-16 gap-y-6 pb-6 pt-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(21rem,1fr)]">
+        <section className="grid items-end gap-x-8 gap-y-5 py-6 lg:grid-cols-[1fr_27rem]">
           <div>
             <h1
               id={LANDING_TITLE_ID}
@@ -66,10 +66,10 @@ export function TeamStage({ team }: { team: LandingTeam }) {
             >
               {team.name}
             </h1>
-            <p className="mt-3 max-w-[56ch] text-fog-300">{team.story}</p>
+            <p className="mt-3 max-w-xl text-fog-300">{team.story}</p>
           </div>
           <div>
-            <p className="text-lg font-medium lg:text-xl">
+            <p className="text-lg font-medium">
               {team.city} won {team.prevWins} last season. This year&rsquo;s line is{" "}
               <strong className="font-semibold text-accent">{formatNumber(team.line)}</strong>. More wins than that, or
               fewer?
@@ -105,7 +105,7 @@ function BoardAction({ league }: { league: League }) {
   const draft = landingDraft(league);
   const waiting = draft.kind === "first" || draft.kind === "rivals";
   return (
-    <div className="flex min-h-10 items-center text-sm text-fog-300">
+    <div className="flex h-10 items-center text-sm text-fog-300">
       {draft.kind === "first" && "You have the first pick."}
       {draft.kind === "rivals" && `Pick ${draft.pickNumber} of ${draftTotalPicks(league.draft)}`}
       {!waiting && (

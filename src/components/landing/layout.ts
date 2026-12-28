@@ -1,7 +1,7 @@
 import type { TeamInfo } from "@/lib/types";
 
 /** The landing page's column; the walls of team tiles run the full width of the page instead. */
-export const LANDING_WIDTH = "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10";
+export const LANDING_WIDTH = "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8";
 
 /** The page's heading, which takes the focus when the team changes. */
 export const LANDING_TITLE_ID = "landing-title";

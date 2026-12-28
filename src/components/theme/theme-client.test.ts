@@ -94,11 +94,13 @@ function fakeBrowser(protocol = "http:") {
 
 let browser: ReturnType<typeof fakeBrowser>;
 let client: Client;
+let adoptVisitorTeam: typeof import("./adopt-visitor").adoptVisitorTeam;
 
 beforeEach(async () => {
   vi.resetModules();
   browser = fakeBrowser();
   client = await import("./theme-client");
+  ({ adoptVisitorTeam } = await import("./adopt-visitor"));
 });
 
 afterEach(() => vi.unstubAllGlobals());
@@ -421,7 +423,7 @@ describe("visitor team", () => {
     const fetch = answer(200, { favoriteTeam: "MIN", seenAt: 5 });
     client.chooseVisitorTeam("MIN");
     client.acceptReading({ team: null, seenAt: 1 });
-    const results = await Promise.all([client.adoptVisitorTeam(), client.adoptVisitorTeam()]);
+    const results = await Promise.all([adoptVisitorTeam(), adoptVisitorTeam()]);
     expect(results).toEqual([true, false]);
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(fetch).toHaveBeenCalledWith(
@@ -435,8 +437,8 @@ describe("visitor team", () => {
   it("is kept when the save fails, and not tried again", async () => {
     const fetch = answer(401, { error: "sign_in_required", message: "Sign in." });
     client.chooseVisitorTeam("MIN");
-    expect(await client.adoptVisitorTeam()).toBe(false);
-    expect(await client.adoptVisitorTeam()).toBe(false);
+    expect(await adoptVisitorTeam()).toBe(false);
+    expect(await adoptVisitorTeam()).toBe(false);
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(browser.team()).toBe("MIN");
     expect(browser.cookie()).toBe(VISITOR);
@@ -444,7 +446,7 @@ describe("visitor team", () => {
 
   it("sends nothing without a visitor team", async () => {
     const fetch = answer(200, {});
-    expect(await client.adoptVisitorTeam()).toBe(false);
+    expect(await adoptVisitorTeam()).toBe(false);
     expect(fetch).not.toHaveBeenCalled();
   });
 });

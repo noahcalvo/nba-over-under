@@ -1,15 +1,19 @@
 import type { ReactNode } from "react";
 
-export type TrimPlacement = "top" | "sidebar" | "page" | "tile";
+export type TrimPlacement = "top" | "sidebar" | "page" | "tile" | "hero" | "wall" | "strip";
 
 const PLACEMENT: Record<TrimPlacement, string> = {
   // First thing in a shell's <main>, cancelling its padding.
-  top: "team-trim-top -mx-4 -mt-5 mb-5 h-10 border-b border-ink-700 sm:-mx-6 lg:-mx-8 lg:-mt-8 lg:mb-8 lg:h-18",
+  top: "team-trim-top bg-left-bottom -mx-4 -mt-5 mb-5 h-10 border-b border-ink-700 sm:-mx-6 lg:-mx-8 lg:-mt-8 lg:mb-8 lg:h-18",
   // Fills the slot SidebarFoot gives it, and is not worth showing in under 48px. `invisible`, since no class may set
   // display. The hairline is an inset shadow: a border would keep 1px when squeezed out.
-  sidebar: "h-full [@container(height<3rem)]:invisible shadow-[inset_0_1px_0_var(--color-ink-700)]",
-  page: "h-10 shrink-0 border-b border-ink-700 lg:h-18",
-  tile: "h-10 w-full",
+  sidebar: "h-full bg-left-bottom [@container(height<3rem)]:invisible shadow-[inset_0_1px_0_var(--color-ink-700)]",
+  page: "h-10 bg-left-bottom shrink-0 border-b border-ink-700 lg:h-18",
+  tile: "h-10 w-full bg-left-bottom",
+  // The landing page: the chosen team's band, then the team tiles, which show the middle of the pattern.
+  hero: "h-24 bg-left-bottom border-b border-ink-700 sm:h-32 lg:h-34",
+  wall: "h-16.5 bg-bottom sm:h-24 lg:h-[clamp(6rem,10.4vw,11rem)]",
+  strip: "h-12 bg-bottom lg:h-21",
 };
 
 /**
@@ -20,7 +24,7 @@ export function TeamTrim({ placement }: { placement: TrimPlacement }) {
   return (
     <div
       aria-hidden
-      className={`team-trim pointer-events-none bg-[length:auto_100%] bg-left-bottom bg-repeat-x ${PLACEMENT[placement]}`}
+      className={`team-trim pointer-events-none bg-[length:auto_100%] bg-repeat-x ${PLACEMENT[placement]}`}
     />
   );
 }

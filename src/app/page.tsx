@@ -1,36 +1,25 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { AccountSlot } from "@/components/account/AccountSlot";
-import { LegacyNotice } from "@/components/account/LegacyNotice";
-import { Landing, viewerLeagues } from "@/components/landing/Landing";
-import { Logo } from "@/components/shell/Logo";
-import { TrimmedPage } from "@/components/theme/TeamTrim";
-import { PageFallback } from "@/components/ui/PageFallback";
+import { Landing } from "@/components/landing/Landing";
+import { LandingHeader } from "@/components/landing/LandingHeader";
+import { SignedInHome, viewerLeagues } from "@/components/landing/SignedInHome";
+import { getAccount } from "@/server/account";
 
-/** Signed in with a seat somewhere: straight to the most recently joined league. Otherwise the home page (/home). */
+/**
+ * Signed out: the landing page. Signed in with a seat somewhere: straight to the most recently joined league; without
+ * one, the signed-in home (/home).
+ */
 export default function Home() {
   return (
-    <TrimmedPage>
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 py-10 sm:py-16">
-        <header className="flex items-center justify-between gap-3">
-          <Logo />
-          <AccountSlot placement="header" />
-        </header>
-        <Suspense fallback={<PageFallback label="Loading…" />}>
-          <HomeOrLeague />
-        </Suspense>
-      </main>
-    </TrimmedPage>
+    <Suspense fallback={<LandingHeader />}>
+      <HomeOrLeague />
+    </Suspense>
   );
 }
 
 async function HomeOrLeague() {
+  if (!(await getAccount())) return <Landing />;
   const [latest] = await viewerLeagues();
   if (latest) redirect(`/l/${latest.id}`);
-  return (
-    <>
-      <LegacyNotice />
-      <Landing />
-    </>
-  );
+  return <SignedInHome />;
 }

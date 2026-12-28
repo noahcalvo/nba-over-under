@@ -14,6 +14,6 @@ export const LANDING = {
   },
   /** How long the new team's look takes to spread across the page. */
   wipeMs: 620,
-  /** The longest a choice waits for the team's title face and the stage before showing it anyway. */
-  assetWaitMs: 700,
+  /** The longest a choice waits for the team's title face before showing it anyway. */
+  faceWaitMs: 700,
 } as const;

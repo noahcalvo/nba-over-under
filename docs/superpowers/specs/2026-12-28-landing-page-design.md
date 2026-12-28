@@ -60,7 +60,7 @@ corrected: it still says to lock in "before opening night", which passed in Octo
 - Header: logo, "Sign in" (outlined), "Try the demo" (filled). Not sticky.
 - "Who's your team?", very large, and one sentence: "Courtline is a season-long NBA league. You and your friends draft the
   Over or Under on every team's win total, then sweat it for 82 games."
-- The wall: 30 tiles edge to edge across the full width, alphabetical by city. 10 columns, 6 below `lg`, 5 on phones. Each
+- The wall: 30 tiles edge to edge across the full width, alphabetical by city. 10 columns, 5 below `lg`. Each
   shows the middle of its team's pattern, with the nickname under it in the team's highlight color. No team logos here.
 - At 1440 × 900 the whole wall fits on the first screen.
 
@@ -121,8 +121,9 @@ browser refuses storage, the demo and the look still work for that page load.
 - Dark only, tokens in components, no raw hex outside theme data. Over and Under keep their colors in every theme.
 - Never scrolls sideways at 375px or 1440px, in any of the 30 themes. ("Trail Blazers" and "Timberwolves" are the longest.)
 - The page is prerendered up to what depends on the account, and adds no database query.
-- Cost: all 30 patterns together are about 10 KB compressed. Only the chosen team's face and mark load. The draft code
-  loads after the first screen. Every other page stays inside the existing 10 KB themes budget.
+- Cost: all 30 patterns together are about 10 KB compressed. Only the chosen team's face and mark load. The landing page
+  itself is about 19 KB heavier than the old one, for the draft board and the chart (as built, both are in the page's own script
+  rather than loaded after the first screen: the new heading has to be there at once to take the focus). Every other page stays inside the existing 10 KB themes budget.
 - Sign-in links stay plain links through `SignInLink`, never prefetched.
 - NBA marks: choosing a team shows its mark in the header, now to anyone and not only to signed-in users. The existing
   rule (licensing check before any public launch) covers this and becomes more pressing.

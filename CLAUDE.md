@@ -41,6 +41,7 @@ Next API.
   11 rounds), `LEAGUE_LIMITS` (2–12 managers, rounds up to ⌊60 ÷ managers⌋), `SEASON` (demo season label and the previous season shown as "wins"),
   `LINES` (book, drafted season, feed cache timings), `RECORDS` (records source, refresh cooldown, fetch timeout, game-log cache timings), `DRAFT_POLL_INTERVAL_MS`, `ACCESS` (session and invite lifetimes),
   `TUTORIAL`, `TUTORIAL_SEASON` and `TOUR` (`tour.ts`: guided demo size and pacing, simulated season, overlay spacing),
+  `LANDING` (`landing.ts`: the landing page's simulated season, timing of a change of team),
   `LEAGUE_PROGRESS` (`league-progress.ts`: days in the Overview chart's daily view, line contrast and color distance),
   `CHALLENGE` (`challenge.ts`: season and season year, lock minutes before tip-off, schedule check interval, name length, tie tolerance),
   `NBA_SCHEDULE` (`schedule.ts`: schedule season, source, fetch timeout, Central time zone and label, schedule/summary cache and retry timings, form games and hot/cold thresholds, date strip length).
@@ -60,7 +61,7 @@ Next API.
   `interest.ts` / `game-stakes.ts` / `summaries.ts`, query params `params.ts`), a keyed success/failure/in-flight read cache
   (`feed-cache.ts`),
   guided demo (`tutorial/`: in-memory league commands, deterministic draft simulation,
-  steps, snapshot; the season: `season.ts` simulation, `season-steps.ts` derivation, `season-story.ts` the user's
+  steps, snapshot; `opening.ts` the draft started from the landing page, `showcase.ts` the season behind its chart; the season: `season.ts` simulation, `season-steps.ts` derivation, `season-story.ts` the user's
   numbers, `season-copy.ts` words) and tour layout (`tour/`: target ids, geometry, callout placement).
 - `src/data/` — the single mock dataset: `teams.ts` (30 teams: prior wins, current record, `TEAM_DIVISIONS`), `schedule.ts` (the mock opening game), `static-lines.ts` (the
   mock lines), `game-logs.ts` (mock game-by-game results that add up to the mock records) `demo-league.ts` and
@@ -82,6 +83,8 @@ Next API.
   pass plain data to client components.
 - `src/components/account/` sign-in and account UI: `AccountMenu` / `AccountSlot` (in every shell), Google and development sign-in
   forms, `LegacyNotice` / `LegacyClaim` (the `/account` page), `YourAccountPanel` (league settings).
+- `src/components/landing/` the signed-out landing page (`Landing` on the server, `LandingView` for what changes with the team) and the
+  signed-in home (`SignedInHome`).
 - `src/components/challenge/` the 30/30 Challenge pages (own shell and nav; `challenge-draft.ts` the local draft store, `use-clock.ts` the countdown clock).
 - `src/components/nba/` the NBA schedule and game pages (own shell `NbaShell` / `NbaNav`; pages in `src/app/nba/`).
 - `src/components/ui/` shared primitives, `shell/` navigation, then one folder per page area. `tour/` reusable
@@ -282,9 +285,14 @@ Next API.
   `<Link>` there would start a sign-in, so ESLint restricts `startSignInHref` to it); without Google (development sign-in, or
   sign-in unavailable) it falls back to `/sign-in?next=<path>`. `safeNextPath` accepts only a same-site path, anything else
   goes to `/`; a cancelled Google sign-in returns to `/sign-in` with `?error=` ("Sign-in didn't finish").
-- Home: `/` sends a signed-in account with a seat to its most recently joined league (`listViewerLeagues()[0]`); everyone
-  else gets the home page. `/home` always shows it (the league switcher's "All leagues & create league"); both render
-  `Landing` with the account menu in the header.
+- Home: `/` sends a signed-in account with a seat to its most recently joined league (`listViewerLeagues()[0]`);
+  without one, the signed-in home (`SignedInHome`), which `/home` always shows (the league switcher's "All leagues & create
+  league"). Signed out, both show the landing page.
+- Landing page (spec `docs/superpowers/specs/2026-12-28-landing-page-design.md`): choose a team, see the site in its look, call its
+  Over or Under. The call is pick 1 of this tab's guided demo (`openDemoDraft`, `restartTutorial`), which `/l/demo/draft`
+  carries on. It keeps no state of its own: the team is theme-client's (`getVisitorTeam`), the draft is `tutorial-store.ts`'s.
+  A change of team draws inside the view transition, so `apply` in `wipe` must finish its render (`flushSync`) before it
+  moves the focus. Its text must hold in every challenge phase and names no deadline.
 - Legacy session: cookie `courtline_session` (random token; the database stores its SHA-256; tables `sessions`, `session_seats`)
   predates sign-in. No new one is ever created and it authorizes nothing. A signed-in user whose browser still has one sees
   `LegacyNotice` linking to `/account`; `POST /api/account/legacy` (`claimLegacy`) moves, per item, each seat (under that league's
@@ -329,7 +337,7 @@ Next API.
 ## Favorite team themes
 Spec `docs/superpowers/specs/2026-12-25-team-themes-design.md`. A signed-in account's team sets the colors, title face,
 logo mark and pattern band for that viewer only (everyone sees it on the league's season progress lines); with none, the default look and no pattern, mark or theme font
-(except `/account`).
+(except `/account` and the landing page). A signed-out visitor's choice on the landing page does the same in their browser.
 - Themed: `ink-*`, `fog-*`, the roles above and `thumb`. A team's CSS block holds only its own values (`ink-950`, accent,
   brand colors, highlights, `--theme-tint`, font, pattern, mark); the rest of the ramp, the fog, `thumb` and `link` come
   from one shared `[data-team]` rule (`color-mix`, shares in `MIXES` / `ALIASES`, `tokens.ts`), which must match each
@@ -349,8 +357,11 @@ logo mark and pattern band for that viewer only (everyone sees it on the league'
   boot script, `boot.ts`, also writes `data-team`). It reads the mark's address from `--team-mark`, so no team data is in
   the shell bundle.
   Saved only by `PUT /api/account/favorite-team` `{ teamId | null }` (`unknown_team`); Better Auth clients can't write it.
-- Cost: with no team a page may be at most 10 KB (gzipped HTML, CSS and JS) over the app without themes; a few hundred bytes
-  are spare, so measure before adding to the shared CSS or a shell's script.
+- Visitor's team: cookie `courtline_visitor_team` (30 days), used only while the account names no team. An account with
+  none takes it on sign-in (`ThemeSync` → `adopt-visitor.ts`, loaded on demand, the same `PUT`; a failed save keeps the cookie
+  for the next page load); an account with a team, a saved choice in the picker and signing out drop it.
+- Cost: with no team a page (except `/account` and the landing page) may be at most 10 KB (gzipped HTML, CSS and JS) over the app without themes; almost nothing
+  is spare (`/challenge` is about 30 bytes under), so measure before adding to the shared CSS or a shell's script.
 - Under a theme, the current phone tab (`.tab-link[aria-current="page"]`, all three bottom bars) has a 2px accent bar, as
   its color alone is close to the text's in several themes, and the draft board's current cell (`.draft-current`) has an
   accent border; both rules are in `css.ts`.

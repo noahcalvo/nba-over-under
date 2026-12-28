@@ -17,7 +17,8 @@ implementation is thoughtful". A fan should recognize something specific about t
 - Every page is themed, for that viewer only.
 - Text stays readable in every theme. This is enforced by tests, not by eye.
 - No flash of the default look on a normal page load.
-- With no favorite team, or signed out, Courtline looks exactly as it does today.
+- With no favorite team, or signed out with no team chosen, Courtline looks exactly as it does today. (Changed by the
+  landing page, `2026-12-28-landing-page-design.md`: a signed-out visitor can choose a team there.)
 
 ## Non-goals
 

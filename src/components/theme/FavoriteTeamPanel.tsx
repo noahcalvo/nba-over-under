@@ -14,7 +14,7 @@ import type { PickerTeam } from "@/lib/themes/picker";
 import { newerReading, type ThemeReading } from "@/lib/themes/sync";
 import type { TeamId } from "@/lib/types";
 import { TeamTrim } from "./TeamTrim";
-import { acceptReading, endPreview, previewTeam, watchLeaving } from "./theme-client";
+import { acceptReading, dropVisitorTeam, endPreview, previewTeam, watchLeaving } from "./theme-client";
 
 const PANEL_ID = "favorite-team";
 const NO_TEAM_STORY = "The Courtline look, with no team theme.";
@@ -152,6 +152,8 @@ export function FavoriteTeamPanel({ teams, team, seenAt }: { teams: PickerTeam[]
 
     if (result.ok && typeof result.data.seenAt === "number") {
       const reading: ThemeReading = { team: result.data.favoriteTeam as Choice, seenAt: result.data.seenAt };
+      // A saved choice, "No team" included, replaces the one made before signing in.
+      dropVisitorTeam();
       acceptReading(reading);
       endPreview();
       setResponse(reading);

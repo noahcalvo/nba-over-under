@@ -1,5 +1,6 @@
 // The browser's side of the favorite team theme. One per document, shared by every ThemeSync (a page has several
 // account slots) and the picker, so everything here is safe to run again.
+import { sendJson } from "@/components/access/send-json";
 import { THEME } from "@/config/theme";
 import { teamFromCookie } from "@/lib/themes/boot";
 import { newerReading, type ThemeReading } from "@/lib/themes/sync";
@@ -7,6 +8,7 @@ import { THEMED_TEAM_IDS } from "@/lib/themes/themed-teams";
 import type { TeamId } from "@/lib/types";
 
 const COOKIE_KEY = `${THEME.cookie}=`;
+const VISITOR_KEY = `${THEME.visitorCookie}=`;
 const ICON = "data-team-icon";
 
 /** The newest reading this document has seen. */
@@ -19,6 +21,11 @@ let signingOut = false;
 /** Marks already asked for, and those that didn't load. */
 const probed = new Set<TeamId>();
 const failed = new Set<TeamId>();
+/** The visitor's choice when the browser refused to store it, kept for this page load. */
+let unstored: { team: TeamId | null } | null = null;
+/** A save of the visitor's team is running or has failed: one failed try per document. */
+let adopting = false;
+const visitorListeners = new Set<() => void>();
 
 /** Takes a server's reading of the account: remembers it, writes the cookie, and shows it unless previewing. */
 export function acceptReading(reading: ThemeReading): void {
@@ -31,10 +38,13 @@ export function acceptReading(reading: ThemeReading): void {
   // Only a reading that adds something writes. A hidden page runs its effect again with what this document already
   // has, and the cookie may have moved on since, from another tab.
   const news = !previous || reading.seenAt > previous.seenAt || reading.team !== previous.team;
-  if (newest === reading && news) writeCookie(reading.team);
+  const applied = newest === reading && news;
+  if (applied) writeCookie(COOKIE_KEY, reading.team, THEME.cookieDays);
   // The account turns out to have the team being tried on: nothing left to preview.
   if (preview && preview.team === newest.team) preview = null;
   show();
+  // The account has a team, which wins for good.
+  if (applied && reading.team) dropVisitorTeam();
 }
 
 /** Shows a team (or the default look, for null) without saving it or touching the cookie. */
@@ -71,14 +81,51 @@ export function forgetTeam(): void {
   signingOut = true;
   newest = { team: null, seenAt: (newest?.seenAt ?? 0) + 1 };
   preview = null;
-  writeCookie(null);
+  writeCookie(COOKIE_KEY, null, THEME.cookieDays);
+  dropVisitorTeam();
   show();
 }
 
-function writeCookie(team: TeamId | null) {
+/** Remembers and shows a signed-out visitor's team (null for none). The account's team, when it has one, wins. */
+export function chooseVisitorTeam(team: TeamId | null): void {
+  writeCookie(VISITOR_KEY, team, THEME.visitorCookieDays);
+  unstored = teamFromCookie(document.cookie, VISITOR_KEY, THEMED_TEAM_IDS) === team ? null : { team };
+  show();
+  for (const listener of visitorListeners) listener();
+}
+
+export function getVisitorTeam(): TeamId | null {
+  return unstored ? unstored.team : teamFromCookie(document.cookie, VISITOR_KEY, THEMED_TEAM_IDS);
+}
+
+export function subscribeVisitorTeam(listener: () => void): () => void {
+  visitorListeners.add(listener);
+  return () => void visitorListeners.delete(listener);
+}
+
+export function dropVisitorTeam(): void {
+  if (getVisitorTeam()) chooseVisitorTeam(null);
+}
+
+/**
+ * Signed in without a favorite team: saves the visitor's as the account's. True once saved; on failure the visitor
+ * cookie stays, for the next page load to try.
+ */
+export async function adoptVisitorTeam(): Promise<boolean> {
+  const teamId = getVisitorTeam();
+  if (!teamId || adopting) return false;
+  adopting = true;
+  const result = await sendJson("/api/account/favorite-team", "PUT", { teamId }, { timeoutMs: THEME.saveTimeoutMs });
+  if (!result.ok || typeof result.data.seenAt !== "number") return false;
+  adopting = false;
+  acceptReading({ team: result.data.favoriteTeam as TeamId | null, seenAt: result.data.seenAt });
+  return true;
+}
+
+function writeCookie(key: string, team: TeamId | null, days: number) {
   const secure = location.protocol === "https:" ? "; Secure" : "";
-  const maxAge = team ? THEME.cookieDays * 24 * 60 * 60 : 0;
-  document.cookie = `${COOKIE_KEY}${team ?? ""}; path=/; SameSite=Lax; Max-Age=${maxAge}${secure}`;
+  const maxAge = team ? days * 24 * 60 * 60 : 0;
+  document.cookie = `${key}${team ?? ""}; path=/; SameSite=Lax; Max-Age=${maxAge}${secure}`;
 }
 
 function cookieTeam(): TeamId | null {
@@ -99,6 +146,7 @@ export function watchRestores(): void {
     signingOut = false;
     if (newest) newest = { team: cookieTeam(), seenAt: newest.seenAt + 1 };
     show();
+    for (const listener of visitorListeners) listener();
   });
 }
 
@@ -107,8 +155,8 @@ export function watchRestores(): void {
  * puts back attributes React dropped by rendering the root again.
  */
 function show() {
-  // Before any reading, the cookie is what the boot script showed.
-  const wanted = preview ? preview.team : newest ? newest.team : cookieTeam();
+  // Before any reading, the cookies are what the boot script showed. With no account team, the visitor's shows.
+  const wanted = preview ? preview.team : ((newest ? newest.team : cookieTeam()) ?? getVisitorTeam());
   const team = wanted && THEMED_TEAM_IDS.includes(wanted) ? wanted : null;
   const root = document.documentElement;
   if (team) root.setAttribute("data-team", team);

@@ -15,7 +15,14 @@ function fakeBrowser(protocol = "http:") {
   const cookieWrites: string[] = [];
   const probes: { src: string; onerror: (() => void) | null }[] = [];
   const listeners = new Map<string, (event: unknown) => void>();
-  let cookie = "";
+  // Cookies by name, as the browser keeps them.
+  const jar = new Map<string, string>();
+  let refused = false;
+  const readJar = () => [...jar].map(([name, value]) => `${name}=${value}`).join("; ");
+  const store = (pair: string) => {
+    const at = pair.indexOf("=");
+    jar.set(pair.slice(0, at), pair.slice(at + 1));
+  };
   const document = {
     documentElement: {
       getAttribute: (name: string) => attributes.get(name) ?? null,
@@ -23,11 +30,14 @@ function fakeBrowser(protocol = "http:") {
       removeAttribute: (name: string) => void attributes.delete(name),
     },
     get cookie() {
-      return cookie;
+      return readJar();
     },
     set cookie(value: string) {
       cookieWrites.push(value);
-      cookie = value.includes("Max-Age=0") ? "" : value.split(";")[0];
+      if (refused) return;
+      const pair = value.split(";")[0];
+      if (/Max-Age=0(;|$)/.test(value)) jar.delete(pair.slice(0, pair.indexOf("=")));
+      else store(pair);
     },
     head: { appendChild: (link: (typeof links)[number]) => void links.push(link) },
     querySelector: () => links[0] ?? null,
@@ -67,8 +77,13 @@ function fakeBrowser(protocol = "http:") {
     dropAttributes: () => attributes.clear(),
     styleMarks: (next: (team: string) => string) => void (markOf = next),
     icons: () => links.map((link) => link.attributes.get("href")),
-    cookie: () => cookie,
-    setCookie: (value: string) => void (cookie = value),
+    cookie: readJar,
+    /** Replaces every cookie, as other tabs and pages left them. */
+    setCookie: (value: string) => {
+      jar.clear();
+      for (const pair of value.split("; ").filter(Boolean)) store(pair);
+    },
+    refuseCookies: () => void (refused = true),
     cookieWrites,
     probes,
     restoreFromBfcache: () => listeners.get("pageshow")?.({ persisted: true }),
@@ -79,11 +94,13 @@ function fakeBrowser(protocol = "http:") {
 
 let browser: ReturnType<typeof fakeBrowser>;
 let client: Client;
+let adoptVisitorTeam: typeof import("./adopt-visitor").adoptVisitorTeam;
 
 beforeEach(async () => {
   vi.resetModules();
   browser = fakeBrowser();
   client = await import("./theme-client");
+  ({ adoptVisitorTeam } = await import("./adopt-visitor"));
 });
 
 afterEach(() => vi.unstubAllGlobals());
@@ -297,5 +314,139 @@ describe("watchLeaving", () => {
     expect(onLeave).toHaveBeenCalledTimes(1);
     stop();
     expect(browser.listening("pagehide")).toBe(false);
+  });
+});
+
+describe("visitor team", () => {
+  const VISITOR = "courtline_visitor_team=MIN";
+
+  /** Stands in for the server's answer to the save. */
+  function answer(status: number, body: unknown) {
+    const fetch = vi.fn(async () => new Response(JSON.stringify(body), { status }));
+    vi.stubGlobal("fetch", fetch);
+    return fetch;
+  }
+
+  it("shows at once and is written for thirty days", () => {
+    client.chooseVisitorTeam("MIN");
+    expect(browser.team()).toBe("MIN");
+    expect(browser.icons()).toEqual([MARK]);
+    expect(client.getVisitorTeam()).toBe("MIN");
+    expect(browser.cookieWrites).toEqual([`${VISITOR}; path=/; SameSite=Lax; Max-Age=2592000`]);
+  });
+
+  it("survives a signed-out reading", () => {
+    client.chooseVisitorTeam("MIN");
+    client.acceptReading({ team: null, seenAt: 1 });
+    expect(browser.team()).toBe("MIN");
+    expect(browser.cookie()).toBe(VISITOR);
+  });
+
+  it("loses to the account's team, which drops it", () => {
+    client.chooseVisitorTeam("MIN");
+    client.acceptReading({ team: "MIN", seenAt: 1 });
+    expect(browser.team()).toBe("MIN");
+    expect(browser.cookie()).toBe("courtline_team=MIN");
+    expect(client.getVisitorTeam()).toBeNull();
+  });
+
+  // A hidden page running its effect again says nothing new about the account.
+  it("isn't dropped by a replayed reading", () => {
+    client.acceptReading({ team: "MIN", seenAt: 1 });
+    client.chooseVisitorTeam("MIN");
+    client.acceptReading({ team: "MIN", seenAt: 1 });
+    expect(client.getVisitorTeam()).toBe("MIN");
+  });
+
+  it("is deleted on sign-out, and the default look stays", () => {
+    client.chooseVisitorTeam("MIN");
+    client.forgetTeam();
+    expect(browser.cookie()).toBe("");
+    expect(browser.team()).toBeNull();
+    expect(client.getVisitorTeam()).toBeNull();
+  });
+
+  it("isn't shown while previewing no team", () => {
+    client.chooseVisitorTeam("MIN");
+    client.previewTeam(null);
+    expect(browser.team()).toBeNull();
+    client.endPreview();
+    expect(browser.team()).toBe("MIN");
+  });
+
+  it("goes back to the default look for no team", () => {
+    client.chooseVisitorTeam("MIN");
+    client.chooseVisitorTeam(null);
+    expect(browser.team()).toBeNull();
+    expect(browser.cookie()).toBe("");
+  });
+
+  it("drops nothing when there is none", () => {
+    client.dropVisitorTeam();
+    expect(browser.cookieWrites).toEqual([]);
+  });
+
+  it("tells listeners after the page has changed, until they unsubscribe", () => {
+    const seen: (string | null)[] = [];
+    const stop = client.subscribeVisitorTeam(() => seen.push(browser.team()));
+    client.chooseVisitorTeam("MIN");
+    client.chooseVisitorTeam(null);
+    stop();
+    client.chooseVisitorTeam("MIN");
+    expect(seen).toEqual(["MIN", null]);
+  });
+
+  it("tells listeners when the page is restored from the back-forward cache", () => {
+    const listener = vi.fn();
+    client.subscribeVisitorTeam(listener);
+    client.watchRestores();
+    browser.restoreFromBfcache();
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it("reads an unknown id as none", () => {
+    browser.setCookie("courtline_visitor_team=XXX");
+    expect(client.getVisitorTeam()).toBeNull();
+  });
+
+  it("holds the team for this page when cookies are refused", () => {
+    browser.refuseCookies();
+    client.chooseVisitorTeam("MIN");
+    expect(browser.team()).toBe("MIN");
+    expect(client.getVisitorTeam()).toBe("MIN");
+    client.chooseVisitorTeam(null);
+    expect(browser.team()).toBeNull();
+    expect(client.getVisitorTeam()).toBeNull();
+  });
+
+  it("becomes the account's team on sign-in, saved once", async () => {
+    const fetch = answer(200, { favoriteTeam: "MIN", seenAt: 5 });
+    client.chooseVisitorTeam("MIN");
+    client.acceptReading({ team: null, seenAt: 1 });
+    const results = await Promise.all([adoptVisitorTeam(), adoptVisitorTeam()]);
+    expect(results).toEqual([true, false]);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledWith(
+      "/api/account/favorite-team",
+      expect.objectContaining({ method: "PUT", body: JSON.stringify({ teamId: "MIN" }) }),
+    );
+    expect(browser.team()).toBe("MIN");
+    expect(browser.cookie()).toBe("courtline_team=MIN");
+  });
+
+  it("is kept when the save fails, and not tried again", async () => {
+    const fetch = answer(401, { error: "sign_in_required", message: "Sign in." });
+    client.chooseVisitorTeam("MIN");
+    expect(await adoptVisitorTeam()).toBe(false);
+    expect(await adoptVisitorTeam()).toBe(false);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(browser.team()).toBe("MIN");
+    expect(browser.cookie()).toBe(VISITOR);
+  });
+
+  it("sends nothing without a visitor team", async () => {
+    const fetch = answer(200, {});
+    expect(await adoptVisitorTeam()).toBe(false);
+    expect(fetch).not.toHaveBeenCalled();
   });
 });

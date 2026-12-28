@@ -4,7 +4,7 @@ import { ThemeSync } from "./ThemeSync";
 
 async function Sync() {
   const { account, seenAt } = await readAccount();
-  return <ThemeSync team={account?.favoriteTeam ?? null} seenAt={seenAt} />;
+  return <ThemeSync team={account?.favoriteTeam ?? null} seenAt={seenAt} signedIn={account !== null} />;
 }
 
 /**

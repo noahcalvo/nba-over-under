@@ -1,3 +1,5 @@
+import type { League } from "@/lib/types";
+import { INITIAL_SEASON_PROGRESS } from "@/lib/tutorial/season-steps";
 import { restoreTutorial, snapshotOf, TUTORIAL_STORAGE_KEY, type RestoredTutorial } from "@/lib/tutorial/snapshot";
 
 // This tab's guided demo, shared by every demo page. With Cache Components, Next keeps visited routes mounted but
@@ -77,4 +79,10 @@ export function saveTutorial({ league, season }: RestoredTutorial): void {
 export function clearTutorial(): void {
   generation += 1;
   writeRaw(null);
+}
+
+/** Starts the demo over from `league`, in one write: listeners never see an empty demo between the two. */
+export function restartTutorial(league: League): void {
+  generation += 1;
+  saveTutorial({ league, season: INITIAL_SEASON_PROGRESS });
 }

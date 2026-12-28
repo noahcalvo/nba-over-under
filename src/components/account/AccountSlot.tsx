@@ -25,7 +25,7 @@ async function Account({ placement }: { placement: AccountPlacement }) {
   const { account, seenAt } = await readAccount();
   return (
     <>
-      <ThemeSync team={account?.favoriteTeam ?? null} seenAt={seenAt} />
+      <ThemeSync team={account?.favoriteTeam ?? null} seenAt={seenAt} signedIn={account !== null} />
       <AccountMenu account={account} placement={placement} />
     </>
   );

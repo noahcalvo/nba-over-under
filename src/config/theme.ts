@@ -3,6 +3,11 @@ export const THEME = {
   cookie: "courtline_team",
   /** Safari caps a cookie written by script at 7 days; each page load that reads the account writes it again. */
   cookieDays: 365,
+  /**
+   * The team a signed-out visitor chose. A cookie of its own, so an account reading that names no team can't wipe it.
+   */
+  visitorCookie: "courtline_visitor_team",
+  visitorCookieDays: 30,
   /** How long the picker waits for a save before reporting a failure. */
   saveTimeoutMs: 10_000,
   /** WCAG contrast ratio for text. */

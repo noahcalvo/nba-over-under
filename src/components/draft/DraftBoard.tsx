@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { ManagerAvatar } from "@/components/ui/ManagerAvatar";
 import { Panel } from "@/components/ui/Panel";
@@ -14,7 +14,19 @@ import { findManager, managerLabel } from "@/lib/league/managers";
 import type { TeamLookup } from "@/lib/standings";
 import type { DraftPick, DraftStatus, League, Team } from "@/lib/types";
 
-export function DraftBoard({ league, teams }: { league: League; teams: TeamLookup }) {
+export function DraftBoard({
+  league,
+  teams,
+  actions,
+  currentAction,
+}: {
+  league: League;
+  teams: TeamLookup;
+  /** Shown in the panel header, beside the title. */
+  actions?: ReactNode;
+  /** Shown in the current pick's cell in place of its label. */
+  currentAction?: ReactNode;
+}) {
   const { draft, managers } = league;
   const seatCount = draft.seatOrder.length;
   const current = currentPickNumber(draft);
@@ -43,6 +55,7 @@ export function DraftBoard({ league, teams }: { league: League; teams: TeamLooku
   return (
     <Panel
       tour="draft-board"
+      actions={actions}
       title={
         <>
           Draft board
@@ -116,6 +129,7 @@ export function DraftBoard({ league, teams }: { league: League; teams: TeamLooku
                             : "open"
                     }
                     status={draft.status}
+                    action={pickNumber === current ? currentAction : undefined}
                   />
                 );
               })}
@@ -134,6 +148,7 @@ function BoardCell({
   team,
   state,
   status,
+  action,
 }: {
   pickNumber: number;
   pick: DraftPick | undefined;
@@ -141,6 +156,7 @@ function BoardCell({
   team: Team | undefined;
   state: "current" | "next" | "open" | "blocked";
   status: DraftStatus;
+  action?: ReactNode;
 }) {
   const base = "flex min-h-14 items-center gap-2 border-b border-l border-ink-700 px-3 py-2 text-sm";
   if (pick && team) {
@@ -185,7 +201,8 @@ function BoardCell({
               : "text-fog-300"
         }`}
       >
-        {label}
+        {action ? <span className="sr-only">{label}</span> : label}
+        {action}
       </span>
     </div>
   );

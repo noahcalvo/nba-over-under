@@ -27,6 +27,14 @@ describe("bootScript", () => {
   );
 
   it.each([
+    ["courtline_visitor_team=MIN", "MIN"],
+    ["courtline_visitor_team=BOS; courtline_team=MIN", "MIN"],
+    ["courtline_team=XXX; courtline_visitor_team=MIN", "MIN"],
+  ])("falls back to the visitor's team: %s", (cookie, team) => {
+    expect(run(cookie, bootScript(["MIN", "BOS"]))).toEqual({ "data-team": team });
+  });
+
+  it.each([
     "courtline_team=XXX",
     "courtline_team=min",
     "courtline_team=%3Cscript%3E",

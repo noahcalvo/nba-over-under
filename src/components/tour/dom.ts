@@ -19,15 +19,24 @@ function clipsContent(element: Element): boolean {
   return /(auto|scroll|hidden|clip)/.test(`${style.overflowX} ${style.overflowY}`);
 }
 
-/** The part of the element the user can see: clipped by every scrolling ancestor and the viewport. Null when none. */
-export function visibleRect(element: HTMLElement): Rect | null {
+/** The part of the element its scrolling ancestors show, in viewport coordinates, on screen or not. Null when none. */
+export function shownRect(element: HTMLElement): Rect | null {
   if (!isDisplayed(element)) return null;
   const clips: Rect[] = [];
   for (let parent = element.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
     if (clipsContent(parent)) clips.push(toRect(parent.getBoundingClientRect()));
   }
-  clips.push({ top: 0, left: 0, width: window.innerWidth, height: window.innerHeight });
   return clipRect(toRect(element.getBoundingClientRect()), clips);
+}
+
+/** Held in place on screen while the page scrolls: inside something fixed, or something sticky that is stuck now. */
+export function isPinned(element: HTMLElement): boolean {
+  for (let box: HTMLElement | null = element; box && box !== document.body; box = box.parentElement) {
+    const { position, top } = getComputedStyle(box);
+    if (position === "fixed") return true;
+    if (position === "sticky" && Math.abs(box.getBoundingClientRect().top - parseFloat(top)) < 1) return true;
+  }
+  return false;
 }
 
 const FOCUSABLE =

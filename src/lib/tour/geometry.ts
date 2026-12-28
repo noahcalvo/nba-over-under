@@ -28,6 +28,15 @@ export function inflateRect(rect: Rect, by: number): Rect {
   return { top: rect.top - by, left: rect.left - by, width: rect.width + by * 2, height: rect.height + by * 2 };
 }
 
+/**
+ * The rect moved by an offset, e.g. from viewport to page coordinates. Rounded to the 1/64 px browsers lay out in, so a
+ * box that scrolls with the page keeps exactly the same page coordinates.
+ */
+export function shiftRect(rect: Rect, by: { top: number; left: number }): Rect {
+  const snap = (value: number) => Math.round(value * 64) / 64;
+  return { ...rect, top: snap(rect.top + by.top), left: snap(rect.left + by.left) };
+}
+
 export function sameRects(a: readonly Rect[], b: readonly Rect[]): boolean {
   return (
     a.length === b.length &&

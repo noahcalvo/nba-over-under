@@ -20,10 +20,11 @@ export function teamFromCookie(cookie: string, key: string, ids: readonly TeamId
 }
 
 /**
- * The inline script for `<head>`: marks `<html>` with the cookie's team before the first paint. Only a known team id
- * is accepted, and anything that goes wrong leaves the default look.
+ * The inline script for `<head>`: marks `<html>` with the cookie's team before the first paint, the account's or else
+ * the signed-out visitor's. Only a known team id is accepted, and anything that goes wrong leaves the default look.
  */
 export function bootScript(teamIds: readonly TeamId[]): string {
   const key = literal(`${THEME.cookie}=`);
-  return `(function(){try{var id=(${teamFromCookie.toString()})(document.cookie,${key},${literal(teamIds)});if(id)document.documentElement.setAttribute("data-team",id)}catch(e){}})()`;
+  const visitorKey = literal(`${THEME.visitorCookie}=`);
+  return `(function(){try{var read=${teamFromCookie.toString()},ids=${literal(teamIds)},id=read(document.cookie,${key},ids)||read(document.cookie,${visitorKey},ids);if(id)document.documentElement.setAttribute("data-team",id)}catch(e){}})()`;
 }

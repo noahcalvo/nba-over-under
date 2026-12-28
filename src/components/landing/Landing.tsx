@@ -1,131 +1,83 @@
-import { ArrowRight } from "lucide-react";
+import { cookies } from "next/headers";
 import Link from "next/link";
-import { cache, Suspense } from "react";
+import type { ReactNode } from "react";
+import { AccountSlot } from "@/components/account/AccountSlot";
 import { SignInLink } from "@/components/account/SignInLink";
-import { CreateLeagueForm } from "@/components/landing/CreateLeagueForm";
 import { buttonClasses } from "@/components/ui/Button";
-import { Panel } from "@/components/ui/Panel";
+import { LANDING } from "@/config/landing";
 import { LEAGUE_LIMITS } from "@/config/league";
-import { DEMO_LEAGUE_ID } from "@/data/demo-league";
-import { managerLabel } from "@/lib/league/managers";
-import { getAccount } from "@/server/account";
-import { listViewerLeagues } from "@/server/league";
+import { THEME } from "@/config/theme";
+import { STATIC_LINES } from "@/data/static-lines";
+import { TEAM_INFO } from "@/data/teams";
+import { TUTORIAL_VIEWER_ID } from "@/data/tutorial-league";
+import { lineStyles } from "@/lib/league-progress/line-styles";
+import { pickerTeams } from "@/lib/themes/picker";
+import { THEMES } from "@/lib/themes/themes";
+import { showcaseProgress } from "@/lib/tutorial/showcase";
+import type { TeamId } from "@/lib/types";
+import { LandingHeader } from "./LandingHeader";
+import { LandingView } from "./LandingView";
+import { LANDING_WIDTH, type LandingTeam } from "./layout";
 
-/** The viewer's leagues, read once per request: `/`'s redirect, Your leagues and the demo panel all ask. */
-export const viewerLeagues = cache(listViewerLeagues);
+function landingTeams(): LandingTeam[] {
+  return pickerTeams().map(({ teamId, story }) => {
+    const { id, city, name, prevWins } = TEAM_INFO.find((info) => info.id === teamId)!;
+    return { id, city, name, prevWins, story, line: STATIC_LINES.values[id]! };
+  });
+}
+
+// The same for every visitor, so worked out once per server.
+const TEAMS = landingTeams();
+const SHOWCASE = showcaseProgress();
+const { favorites } = LANDING.showcase;
+const LINES = lineStyles(SHOWCASE.managers, favorites);
+// For each team the visitor may choose: theirs comes first, and a rival in a look-alike color takes another one.
+const TEAM_LINES = Object.fromEntries(
+  TEAMS.map(({ id }) => [id, lineStyles(SHOWCASE.managers, { ...favorites, [TUTORIAL_VIEWER_ID]: id })]),
+);
 
 /**
- * The home page's panels: what Courtline is, the challenge, the schedule (signed in), your leagues, creating a league,
- * and the demo (until you hold a seat).
+ * The page for someone signed out: pick a team, see the site in its look, and make a first pick that the guided demo
+ * carries on from.
  */
-export function Landing() {
+export async function Landing() {
+  // Read here so that a returning visitor's team is in the HTML, not swapped in after it.
+  const remembered = (await cookies()).get(THEME.visitorCookie)?.value;
+  const initialTeam: TeamId | null = remembered && Object.hasOwn(THEMES, remembered) ? remembered : null;
   return (
     <>
-      <section>
-        <h1 className="font-title text-4xl font-bold sm:text-5xl">Draft the season.</h1>
-        <p className="mt-2 max-w-xl text-fog-300">
-          {LEAGUE_LIMITS.minManagers}–{LEAGUE_LIMITS.maxManagers} managers snake-draft Overs and Unders on every NBA win
-          total, then score on how the season plays out.
-        </p>
-      </section>
-      <Panel title="30/30 Challenge" bodyClassName="p-4 sm:p-5">
-        <p className="max-w-xl text-fog-300">
-          Pick Over or Under on all 30 win totals, lock in before opening night and climb the leaderboard. No league
-          needed.
-        </p>
-        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
-          <Link href="/challenge" className={buttonClasses("primary")}>
-            Make your picks
-          </Link>
-          <Link href="/challenge/how-it-works" className="font-semibold text-link hover:text-fog-50">
-            How it works
-          </Link>
-        </div>
-      </Panel>
-      <Suspense fallback={null}>
-        <NbaSchedule />
-      </Suspense>
-      <Suspense fallback={null}>
-        <YourLeagues />
-      </Suspense>
-      <Panel title="Create league" bodyClassName="p-4 sm:p-5">
-        <Suspense fallback={<div aria-busy className="h-40 animate-pulse rounded-lg bg-ink-800/60" />}>
-          <CreateLeague />
-        </Suspense>
-      </Panel>
-      <Suspense fallback={null}>
-        <Demo />
-      </Suspense>
+      <LandingHeader account={<AccountSlot placement="header" />} />
+      <main className="pb-24">
+        <LandingView teams={TEAMS} initialTeam={initialTeam} season={{ ...SHOWCASE, lines: LINES, teamLines: TEAM_LINES }} />
+        <section className={LANDING_WIDTH}>
+          <div className="border-t border-ink-700">
+            <Way
+              title="Start a league"
+              text={`${LEAGUE_LIMITS.minManagers} to ${LEAGUE_LIMITS.maxManagers} people. Send one link, everybody claims a seat, and you draft live.`}
+            >
+              <SignInLink next="/home" className={`${buttonClasses("primary", "lg")} w-56`}>
+                Sign in with Google
+              </SignInLink>
+            </Way>
+            <Way title="30/30 Challenge" text="No league? One person, all 30 teams, one public leaderboard.">
+              <Link href="/challenge/leaderboard" className={`${buttonClasses("secondary", "lg")} w-56`}>
+                See the leaderboard
+              </Link>
+            </Way>
+          </div>
+        </section>
+      </main>
     </>
   );
 }
 
-async function CreateLeague() {
-  const account = await getAccount();
-  if (!account) {
-    return (
-      <SignInLink next="/home" className={buttonClasses("primary", "lg")}>
-        Sign in with Google to create a league
-      </SignInLink>
-    );
-  }
-  return <CreateLeagueForm accountName={account.name} />;
-}
-
-async function YourLeagues() {
-  const leagues = await viewerLeagues();
-  if (leagues.length === 0) return null;
+/** One way in: a row, its text and its link. */
+function Way({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   return (
-    <Panel title="Your leagues">
-      <ul className="divide-y divide-ink-700">
-        {leagues.map((league) => (
-          <li key={league.id}>
-            <Link href={`/l/${league.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-ink-800 sm:px-5">
-              <span className="min-w-0">
-                <span className="block truncate font-semibold">{league.name}</span>
-                <span className="block text-sm text-fog-400">
-                  {managerLabel(league.manager)}
-                  {league.commissionerId === league.manager.id ? " · Commissioner" : ""}
-                </span>
-              </span>
-              <ArrowRight aria-hidden className="size-4 shrink-0 text-fog-400" />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </Panel>
-  );
-}
-
-async function NbaSchedule() {
-  if (!(await getAccount())) return null;
-  return (
-    <Panel title="NBA schedule" bodyClassName="p-4 sm:p-5">
-      <p className="max-w-xl text-fog-300">
-        Tonight&apos;s games, standings, and who in your leagues is rooting for whom.
-      </p>
-      <div className="mt-4">
-        <Link href="/nba" className={buttonClasses("secondary")}>
-          Open the schedule
-        </Link>
-      </div>
-    </Panel>
-  );
-}
-
-async function Demo() {
-  if ((await viewerLeagues()).length > 0) return null;
-  return (
-    <Panel title="Just looking?" bodyClassName="p-4 sm:p-5">
-      <Link
-        href={`/l/${DEMO_LEAGUE_ID}/draft`}
-        className="inline-flex items-center gap-2 font-semibold text-link hover:text-fog-50"
-      >
-        Try the demo <ArrowRight aria-hidden className="size-4" />
-      </Link>
-      <p className="mt-1 text-sm text-fog-400">
-        A guided draft: make a pick and a fade yourself, and we simulate the other managers. Nothing is saved.
-      </p>
-    </Panel>
+    <div className="grid items-center gap-x-8 gap-y-3 border-b border-ink-700 py-8 lg:grid-cols-[1fr_1fr_14rem]">
+      <h2 className="font-title text-4xl font-bold leading-tight sm:text-5xl">{title}</h2>
+      <p className="text-fog-300">{text}</p>
+      {children}
+    </div>
   );
 }

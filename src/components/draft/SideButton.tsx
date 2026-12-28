@@ -5,7 +5,7 @@ import { findManager, managerLabel } from "@/lib/league/managers";
 import { tourTarget } from "@/lib/tour/targets";
 import type { DraftPick, Manager, Side, Team } from "@/lib/types";
 
-const STYLES: Record<Side, { idle: string; selected: string }> = {
+export const SIDE_BUTTON_STYLES: Record<Side, { idle: string; selected: string }> = {
   OVER: { idle: "border-over/70 bg-over-deep text-over hover:bg-over/20", selected: "border-over bg-over text-over-ink" },
   UNDER: {
     idle: "border-under/70 bg-under-deep text-under-ink hover:bg-under/30",
@@ -61,7 +61,7 @@ export function SideButton({
       disabled={disabled || blockedNote !== undefined}
       onClick={() => onSelect({ teamId: team.id, side })}
       className={`${BASE} font-display font-bold tracking-wide transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-        selected ? STYLES[side].selected : STYLES[side].idle
+        selected ? SIDE_BUTTON_STYLES[side].selected : SIDE_BUTTON_STYLES[side].idle
       }`}
     >
       {selected && <Check aria-hidden className="size-4" />}

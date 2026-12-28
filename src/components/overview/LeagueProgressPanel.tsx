@@ -118,7 +118,7 @@ function LeagueProgressSection({ progress: progressPromise, managers }: Props) {
   );
 }
 
-function Legend({
+export function Legend({
   totals,
   managers,
   lines,

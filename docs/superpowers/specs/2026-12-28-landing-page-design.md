@@ -87,7 +87,7 @@ corrected: it still says to lock in "before opening night", which passed in Octo
 
 **Making the call.** Over or Under starts a demo draft in this tab with that pick as pick 1, through the same rules as
 the demo (`applyTutorialCommand`). The three rivals then pick on the board at the demo's pace and stop when the snake comes
-back to the visitor at pick 8. The board's header then offers "Finish the draft", which opens `/l/demo/draft`; the demo
+back to the visitor at pick 8. The board's header and the visitor's cell at pick 8 then offer "Finish the draft", which opens `/l/demo/draft`; the demo
 resumes there at its "A snake draft" step, since the first two steps are already done.
 
 - Changing side, or calling another team, starts the draft over.

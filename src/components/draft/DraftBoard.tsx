@@ -18,11 +18,14 @@ export function DraftBoard({
   league,
   teams,
   actions,
+  currentAction,
 }: {
   league: League;
   teams: TeamLookup;
   /** Shown in the panel header, beside the title. */
   actions?: ReactNode;
+  /** Shown in the current pick's cell in place of its label. */
+  currentAction?: ReactNode;
 }) {
   const { draft, managers } = league;
   const seatCount = draft.seatOrder.length;
@@ -126,6 +129,7 @@ export function DraftBoard({
                             : "open"
                     }
                     status={draft.status}
+                    action={pickNumber === current ? currentAction : undefined}
                   />
                 );
               })}
@@ -144,6 +148,7 @@ function BoardCell({
   team,
   state,
   status,
+  action,
 }: {
   pickNumber: number;
   pick: DraftPick | undefined;
@@ -151,6 +156,7 @@ function BoardCell({
   team: Team | undefined;
   state: "current" | "next" | "open" | "blocked";
   status: DraftStatus;
+  action?: ReactNode;
 }) {
   const base = "flex min-h-14 items-center gap-2 border-b border-l border-ink-700 px-3 py-2 text-sm";
   if (pick && team) {
@@ -195,7 +201,8 @@ function BoardCell({
               : "text-fog-300"
         }`}
       >
-        {label}
+        {action ? <span className="sr-only">{label}</span> : label}
+        {action}
       </span>
     </div>
   );

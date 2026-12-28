@@ -2,7 +2,7 @@
 
 import { Check } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { DraftBoard } from "@/components/draft/DraftBoard";
 import { SIDE_BUTTON_STYLES } from "@/components/draft/SideButton";
 import { TeamTrim } from "@/components/theme/TeamTrim";
@@ -94,9 +94,23 @@ export function TeamStage({ team }: { team: LandingTeam }) {
             </div>
           </div>
         </section>
-        <DraftBoard league={league} teams={lookup} actions={<BoardAction league={league} />} />
+        <DraftBoard
+          league={league}
+          teams={lookup}
+          actions={<BoardAction league={league} />}
+          currentAction={landingDraft(league).kind === "yours" && <DemoLink size="sm">Finish the draft</DemoLink>}
+        />
       </div>
     </>
+  );
+}
+
+/** The way on into this tab's demo: its draft room, or its season once the draft is done. */
+function DemoLink({ done = false, size, children }: { done?: boolean; size?: "sm"; children: ReactNode }) {
+  return (
+    <Link href={done ? `/l/${DEMO_LEAGUE_ID}` : `/l/${DEMO_LEAGUE_ID}/draft`} className={buttonClasses("primary", size)}>
+      {children}
+    </Link>
   );
 }
 
@@ -109,12 +123,7 @@ function BoardAction({ league }: { league: League }) {
       {draft.kind === "first" && "You have the first pick."}
       {draft.kind === "rivals" && `Pick ${draft.pickNumber} of ${draftTotalPicks(league.draft)}`}
       {!waiting && (
-        <Link
-          href={draft.kind === "done" ? `/l/${DEMO_LEAGUE_ID}` : `/l/${DEMO_LEAGUE_ID}/draft`}
-          className={buttonClasses()}
-        >
-          {draft.kind === "done" ? "See your season" : "Finish the draft"}
-        </Link>
+        <DemoLink done={draft.kind === "done"}>{draft.kind === "done" ? "See your season" : "Finish the draft"}</DemoLink>
       )}
       {/* One summary, not a line for each simulated pick. */}
       <span role="status" className="sr-only">

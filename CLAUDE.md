@@ -153,7 +153,9 @@ Next API.
   stored, `isDemo: false` so the rules run) in a real `DraftRoomView`; every command, simulated or not, goes through
   `decideDraftAction` (`applyTutorialCommand`). The step is derived from league state alone (`tutorialStep`): no
   draft step waits on a Continue; the user's pick, fade and the simulations move it. Tag tour targets
-  with `tourTarget(id)` from `src/lib/tour/targets.ts`, never by class or text. State lives in `sessionStorage`
+  with `tourTarget(id)` from `src/lib/tour/targets.ts`, never by class or text. The overlay draws a spotlight in page coordinates
+  (viewport coordinates only for a fixed or stuck target, `isPinned`), so the browser scrolls it with the page: one placed
+  from a scroll handler is always a frame or two late. State lives in `sessionStorage`
   (`courtline.tutorial.v1`) as a replayable snapshot (draft commands, season progress), read and
   written only through `tutorial-store.ts` (`useSyncExternalStore`), never per-page state or effects: Next keeps left
   routes mounted but hidden (`<Activity>`) and restores their state, so a per-page copy goes stale. ESLint forbids

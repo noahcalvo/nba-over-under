@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clipRect, inflateRect, intersectRects, sameRects } from "./geometry";
+import { clipRect, inflateRect, intersectRects, sameRects, shiftRect } from "./geometry";
 
 const rect = (left: number, top: number, width: number, height: number) => ({ left, top, width, height });
 
@@ -31,5 +31,17 @@ describe("sameRects", () => {
     expect(sameRects([rect(1, 2, 3, 4)], [rect(1, 2, 3, 4)])).toBe(true);
     expect(sameRects([rect(1, 2, 3, 4)], [rect(1, 2, 3, 5)])).toBe(false);
     expect(sameRects([], [rect(1, 2, 3, 4)])).toBe(false);
+  });
+});
+
+describe("shiftRect", () => {
+  it("moves the rect without resizing it", () => {
+    expect(shiftRect(rect(10, 20, 30, 40), { top: 100, left: -5 })).toEqual(rect(5, 120, 30, 40));
+  });
+
+  it("gives a box that scrolls with the page the same page coordinates at every scroll position", () => {
+    const pageTop = 640.328125;
+    const at = (scrollTop: number) => shiftRect(rect(16, pageTop - scrollTop, 300, 80), { top: scrollTop, left: 0 });
+    for (const scrollTop of [0, 0.1, 33.3, 217.7]) expect(at(scrollTop)).toEqual(rect(16, pageTop, 300, 80));
   });
 });

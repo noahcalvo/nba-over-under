@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { ManagerAvatar } from "@/components/ui/ManagerAvatar";
 import { Panel } from "@/components/ui/Panel";
@@ -14,7 +14,16 @@ import { findManager, managerLabel } from "@/lib/league/managers";
 import type { TeamLookup } from "@/lib/standings";
 import type { DraftPick, DraftStatus, League, Team } from "@/lib/types";
 
-export function DraftBoard({ league, teams }: { league: League; teams: TeamLookup }) {
+export function DraftBoard({
+  league,
+  teams,
+  actions,
+}: {
+  league: League;
+  teams: TeamLookup;
+  /** Shown in the panel header, beside the title. */
+  actions?: ReactNode;
+}) {
   const { draft, managers } = league;
   const seatCount = draft.seatOrder.length;
   const current = currentPickNumber(draft);
@@ -43,6 +52,7 @@ export function DraftBoard({ league, teams }: { league: League; teams: TeamLooku
   return (
     <Panel
       tour="draft-board"
+      actions={actions}
       title={
         <>
           Draft board
